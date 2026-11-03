@@ -31,15 +31,23 @@ object RecipeHtmlRenderer {
         val photo = recipe.imageUrl?.takeIf { options.showPhoto && (it.startsWith("http") || it.startsWith("data:image/")) }
 
         return buildString {
-            // --size lives on <html> because the type tokens are computed on :root.
-            append("<!doctype html><html lang=\"en\" style=\"--size: ").append(options.textSize.factor).append("\">")
+            val margins = if (options.binderMargin) BINDER_MARGINS else STANDARD_MARGINS
+            // Size and margin tokens live on <html> because the type and geometry tokens are computed on :root.
+            append("<!doctype html><html lang=\"en\" style=\"--size: ").append(options.textSize.factor)
+                .append("; --margin-left: ").append(margins.left).append("; --margin-right: ").append(margins.right).append("\">")
             append("<head><meta charset=\"utf-8\">")
             append("<meta name=\"viewport\" content=\"width=864\">")
             baseHref?.let { append("<base href=\"").append(esc(it)).append("\">") }
             append("<title>").append(esc(recipe.title)).append("</title>")
-            append("<style>").append(assets.css).append(pageMarginBoxes(recipe)).append("</style>")
+            append("<style>").append(assets.css).append(pageRule(recipe, margins)).append("</style>")
             append("</head><body class=\"").append(bodyClasses).append("\">")
             append("<main class=\"sheet\"><div class=\"sheet-inner\">")
+            if (options.binderMargin) {
+                // Standard 3-hole punch positions (1.25in, 5.5in, 9.75in from the top edge), relative to the live area.
+                listOf("0.75in", "5in", "9.25in").forEach {
+                    append("<div class=\"punch-hole\" style=\"top: ").append(it).append("\"></div>")
+                }
+            }
 
             // Masthead
             append("<header class=\"masthead").append(if (photo != null) " has-photo" else "").append("\"><div>")
@@ -138,11 +146,19 @@ object RecipeHtmlRenderer {
         }
     }
 
-    /** Running footer in the page margin: recipe title left, page count right. */
-    private fun pageMarginBoxes(recipe: Recipe): String {
+    private data class SideMargins(val left: String, val right: String)
+
+    private val STANDARD_MARGINS = SideMargins("0.55in", "0.55in")
+
+    /** 1in clears 3-hole punches (5/16in holes centered 0.5in from the edge) with room to spare. */
+    private val BINDER_MARGINS = SideMargins("1in", "0.5in")
+
+    /** Page margins plus a running footer in the margin: recipe title left, page count right. */
+    private fun pageRule(recipe: Recipe, margins: SideMargins): String {
         val label = cssString(listOfNotNull(recipe.title, recipe.siteName).joinToString("  ·  "))
         val box = "font-family: Inter, Roboto, sans-serif; font-size: 6.75pt; color: #78716c; letter-spacing: 0.02em;"
-        return "\n@page { @bottom-left { content: $label; $box } " +
+        return "\n@page { margin: 0.5in ${margins.right} 0.65in ${margins.left}; " +
+            "@bottom-left { content: $label; $box } " +
             "@bottom-right { content: counter(page) \" / \" counter(pages); $box } }\n"
     }
 

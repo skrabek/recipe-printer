@@ -10,6 +10,8 @@ data class PrintOptions(
     val showNotes: Boolean = true,
     val showNutrition: Boolean = false,
     val checkboxes: Boolean = true,
+    /** Wider left margin so the page can be 3-hole punched for a binder. */
+    val binderMargin: Boolean = true,
     val textSize: TextSize = TextSize.Medium,
     /** Batch multiplier applied to ingredient quantities and yield. Not remembered between recipes. */
     val batch: Double = 1.0,

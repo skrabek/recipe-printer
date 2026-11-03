@@ -208,7 +208,10 @@ private fun LayoutOptions(recipe: Recipe, options: PrintOptions, onChange: (Prin
             Toggle("Fit to one page", "Tighten type slightly when a recipe just spills over", options.fitToOnePage) {
                 onChange(options.copy(fitToOnePage = it))
             }
-            Toggle("Photo", if (recipe.imageUrl == null) "This recipe has no photo" else null, options.showPhoto, enabled = recipe.imageUrl != null) {
+            Toggle("Binder margin", "Wider left margin for 3-hole punching", options.binderMargin) {
+                onChange(options.copy(binderMargin = it))
+            }
+            Toggle("Photo",if (recipe.imageUrl == null) "This recipe has no photo" else null, options.showPhoto, enabled = recipe.imageUrl != null) {
                 onChange(options.copy(showPhoto = it))
             }
             Toggle("Ink saver", "Black accents and a grayscale photo", options.inkSaver) {

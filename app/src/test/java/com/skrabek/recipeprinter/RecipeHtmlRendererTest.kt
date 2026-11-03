@@ -35,6 +35,18 @@ class RecipeHtmlRendererTest {
         assertTrue(html.contains("8 servings (2×)"))
     }
 
+    @Test
+    fun `binder margin widens the left page margin`() {
+        val date = LocalDate.of(2026, 11, 3)
+        val binder = RecipeHtmlRenderer.render(SAMPLE, PrintOptions(binderMargin = true), assets, date)
+        assertTrue(binder.contains("@page { margin: 0.5in 0.5in 0.65in 1in;"))
+        assertTrue(binder.contains("--margin-left: 1in"))
+        assertTrue(binder.contains("class=\"punch-hole\""))
+        val plain = RecipeHtmlRenderer.render(SAMPLE, PrintOptions(binderMargin = false), assets, date)
+        assertTrue(plain.contains("@page { margin: 0.5in 0.55in 0.65in 0.55in;"))
+        assertFalse(plain.contains("class=\"punch-hole\""))
+    }
+
     /** Writes preview pages to build/print-preview for checking the layout in a desktop Chromium. */
     @Test
     fun `writes print previews`() {

@@ -70,8 +70,11 @@
   --rule: 0.75pt;
   --rule-hair: 0.5pt;
 
-  /* Page geometry: 8.5in − 2 × 0.55in = 7.4in live width; 11in − 0.5in − 0.65in = 9.85in live height. */
-  --live-w: 7.4in;
+  /* Page geometry. Side margins are overridden per print (binder option); the renderer emits a
+     matching @page rule. Live height: 11in − 0.5in − 0.65in = 9.85in. */
+  --margin-left: 0.55in;
+  --margin-right: 0.55in;
+  --live-w: calc(8.5in - var(--margin-left) - var(--margin-right));
   --live-h: 9.85in;
   --gutter: 0.3in;
   --col-ingredients: 2.3in;
@@ -333,14 +336,27 @@ h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
     width: var(--live-w);
     min-height: var(--live-h);
     margin: 0 auto;
-    padding: 0.5in 0.55in 0.65in;
+    padding: 0.5in var(--margin-right) 0.65in var(--margin-left);
     background: var(--paper);
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.14), 0 10px 28px rgb(0 0 0 / 0.10);
   }
+  /* Where a standard 3-hole punch lands (holes 4.25in apart, centered 0.5in from the edge),
+     drawn relative to the live area's top-left corner. Preview only. */
+  .punch-hole {
+    position: absolute;
+    left: calc(0.5in - var(--margin-left) - 0.14in);
+    width: 0.28in;
+    height: 0.28in;
+    margin-top: -0.14in;
+    border-radius: 50%;
+    border: 1px dashed #c4bdb8;
+    box-sizing: border-box;
+    pointer-events: none;
+  }
   .page-guide {
     position: absolute;
-    left: -0.55in;
-    right: -0.55in;
+    left: calc(-1 * var(--margin-left));
+    right: calc(-1 * var(--margin-right));
     height: 0;
     border-top: 1px dashed #a8a29e;
     pointer-events: none;
@@ -359,5 +375,5 @@ h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
 
 @media print {
   html, body { background: var(--paper); }
-  .page-guide { display: none; }
+  .page-guide, .punch-hole { display: none; }
 }

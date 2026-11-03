@@ -9,7 +9,7 @@ no ads, no life story, just the recipe.
 - **Share from Chrome** (or any app) → **Recipe Printer**. The page is fetched right away.
 
 The recipe opens in a page preview. **Layout** lets you change batch size (½× to 3×, which rescales
-ingredient quantities and the yield), text size, fit-to-one-page, photo, ink saver, checkboxes, notes and
+ingredient quantities and the yield), text size, binder margin, fit-to-one-page, photo, ink saver, checkboxes, notes and
 nutrition. **Print** opens the Android print dialog with Letter paper preselected. From there you can
 pick any installed printer or **Save as PDF**.
 
@@ -33,7 +33,8 @@ Recipes you've opened are kept on the device under **Recent**, so you can reprin
 Printing goes through Android's print framework (`PrintManager` + WebView's `PrintDocumentAdapter`),
 so Chromium's CSS Paged Media engine sets the page:
 
-- **Page:** `@page { size: 8.5in 11in }` with 0.5 / 0.55 / 0.65 in margins, leaving a 7.4 × 9.85 in live area.
+- **Page:** `@page { size: 8.5in 11in }`. With **Binder margin** on (the default), the left margin is 1 in so the page
+  clears a standard 3-hole punch, and the preview marks where the holes land. Off, the side margins are 0.55 in each.
   A running footer in the `@page` margin boxes shows the recipe title and site on the left and the page count on the right.
 - **Type:** Source Serif 4 for reading text, Inter for labels and ingredients (both SIL OFL and bundled in
   `assets/fonts`). Sizes are in points on a major-third scale from a 10.25 pt body, and spacing sits on a 4 pt grid.
