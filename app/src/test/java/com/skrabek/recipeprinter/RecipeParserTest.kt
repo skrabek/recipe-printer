@@ -122,6 +122,20 @@ class RecipeParserTest {
     }
 
     @Test
+    fun `resolves author references and strips note bullets`() {
+        val html = page(
+            """<script type="application/ld+json">{"@context":"https://schema.org","@graph":[
+              {"@type":"Recipe","name":"Rice","author":{"@id":"#/schema/person/1"},
+               "recipeIngredient":["1 cup rice"],"recipeInstructions":["Cook."]},
+              {"@type":"Person","@id":"#/schema/person/1","name":"Beth M"}]}</script>""",
+            """<div class="wprm-recipe-notes"><p>* Rinse first.</p></div>""",
+        )
+        val r = RecipeParser.parse(html, "https://example.com/rice")!!
+        assertEquals("Beth M", r.author)
+        assertEquals(listOf("Rinse first."), r.notes)
+    }
+
+    @Test
     fun `returns null when the page has no recipe`() {
         val html = page("""<script type="application/ld+json">{"@type":"Article","name":"News"}</script>""")
         assertNull(RecipeParser.parse(html, "https://example.com/news"))

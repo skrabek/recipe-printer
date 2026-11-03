@@ -58,7 +58,7 @@ class RecipeFetcher(private val context: Context) {
 
     @SuppressLint("SetJavaScriptEnabled")
     private suspend fun renderInWebView(url: String): String? = withContext(Dispatchers.Main) {
-        withTimeoutOrNull(30_000) {
+        withTimeoutOrNull(40_000) {
             suspendCancellableCoroutine { cont ->
                 val webView = WebView(context)
                 var finished = false
@@ -74,21 +74,28 @@ class RecipeFetcher(private val context: Context) {
                 webView.settings.blockNetworkImage = true
                 webView.webViewClient = object : WebViewClient() {
                     private var pendingCapture: Runnable? = null
+                    private var attempts = 0
 
                     override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
                         pendingCapture?.let(view::removeCallbacks)
                     }
 
-                    override fun onPageFinished(view: WebView, url: String?) {
-                        // Give client-side scripts a moment to inject structured data.
+                    override fun onPageFinished(view: WebView, url: String?) = schedule(view, 1_500)
+
+                    // Give client-side scripts a moment to inject structured data, and keep checking
+                    // while bot-check interstitials ("Just a moment…") clear themselves.
+                    private fun schedule(view: WebView, delayMs: Long) {
                         val capture = Runnable {
                             view.evaluateJavascript("document.documentElement.outerHTML") { encoded ->
-                                finish(runCatching { Json.decodeFromString<String>(encoded) }.getOrNull())
+                                val html = runCatching { Json.decodeFromString<String>(encoded) }.getOrNull()
+                                attempts++
+                                if (html != null && looksLikeRecipe(html) || attempts >= MAX_CAPTURES) finish(html)
+                                else schedule(view, 2_000)
                             }
                         }
                         pendingCapture?.let(view::removeCallbacks)
                         pendingCapture = capture
-                        view.postDelayed(capture, 1_500)
+                        view.postDelayed(capture, delayMs)
                     }
                 }
                 cont.invokeOnCancellation { webView.post { finish(null) } }
@@ -98,6 +105,12 @@ class RecipeFetcher(private val context: Context) {
     }
 
     private companion object {
+        const val MAX_CAPTURES = 8
+
+        private val recipeType = Regex(""""@type"\s*:\s*(?:\[[^\]]*)?"(?:[a-z]+:)?Recipe"""", RegexOption.IGNORE_CASE)
+
+        fun looksLikeRecipe(html: String) = recipeType.containsMatchIn(html) || html.contains("schema.org/Recipe", ignoreCase = true)
+
         const val DESKTOP_UA =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"
     }

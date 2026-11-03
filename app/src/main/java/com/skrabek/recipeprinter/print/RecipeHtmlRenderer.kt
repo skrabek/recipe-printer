@@ -64,7 +64,8 @@ object RecipeHtmlRenderer {
                 recipe.totalTime?.let { add("Total" to it) }
                 recipe.servings?.let { s ->
                     val scaled = IngredientScaler.scaleServings(s, batch)
-                    add("Makes" to if (batch != 1.0) "$scaled (${batchLabel(batch)})" else scaled)
+                    val label = if (s.all(Char::isDigit) || s.contains("serv", ignoreCase = true)) "Serves" else "Makes"
+                    add(label to if (batch != 1.0) "$scaled (${batchLabel(batch)})" else scaled)
                 }
             }
             if (facts.isNotEmpty()) {

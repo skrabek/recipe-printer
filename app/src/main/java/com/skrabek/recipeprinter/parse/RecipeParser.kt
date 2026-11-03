@@ -68,6 +68,7 @@ object RecipeParser {
     }
 
     private fun recipeFromNode(node: JsonObject, root: JsonElement, doc: Document, url: String): Recipe {
+        val refs = indexById(root)
         val ingredients = strings(node["recipeIngredient"] ?: node["ingredients"])
             .map(::clean).filter { it.isNotEmpty() }
         return Recipe(
@@ -75,7 +76,7 @@ object RecipeParser {
             sourceUrl = url,
             siteName = siteName(doc, node, root),
             description = text(node["description"])?.let(::clean)?.takeIf { it.isNotEmpty() },
-            author = names(node["author"]),
+            author = names(node["author"], refs),
             imageUrl = image(node["image"])?.let { doc.absUrlOf(it) } ?: metaImage(doc),
             servings = servings(node["recipeYield"]),
             prepTime = Durations.humanize(text(node["prepTime"])),
@@ -179,15 +180,34 @@ object RecipeParser {
         else -> null
     }
 
-    private fun names(element: JsonElement?): String? {
+    private fun names(element: JsonElement?, refs: Map<String, JsonObject> = emptyMap()): String? {
         val list = when (element) {
-            is JsonArray -> element.mapNotNull { names(it) }
-            is JsonObject -> listOfNotNull(text(element["name"]))
+            is JsonArray -> element.mapNotNull { names(it, refs) }
+            // Yoast and others publish {"@id": "#/schema/person/…"} and define the person elsewhere in @graph.
+            is JsonObject -> listOfNotNull(text(element["name"]) ?: text(element["@id"])?.let { refs[it] }?.let { text(it["name"]) })
             is JsonPrimitive -> listOf(element.content)
             else -> emptyList()
         }
         return list.map(::clean).filter { it.isNotEmpty() && !it.startsWith("http") }.distinct()
             .joinToString(", ").ifEmpty { null }
+    }
+
+    private fun indexById(root: JsonElement): Map<String, JsonObject> {
+        val index = mutableMapOf<String, JsonObject>()
+        fun walk(e: JsonElement, depth: Int) {
+            if (depth > 6) return
+            when (e) {
+                is JsonArray -> e.forEach { walk(it, depth + 1) }
+                is JsonObject -> {
+                    val id = (e["@id"] as? JsonPrimitive)?.content
+                    if (id != null && e.size > 1) index.putIfAbsent(id, e)
+                    e.values.forEach { walk(it, depth + 1) }
+                }
+                else -> Unit
+            }
+        }
+        walk(root, 0)
+        return index
     }
 
     private fun siteName(doc: Document, node: JsonObject, root: JsonElement): String? =
@@ -276,7 +296,10 @@ object RecipeParser {
             val notes = notesEl?.let { el ->
                 val blocks = el.select("li, p").map { clean(it.text()) }.filter { it.isNotEmpty() }
                 blocks.ifEmpty { listOf(clean(el.text())).filter { it.isNotEmpty() } }
-            }.orEmpty().filterNot { it.equals("notes", ignoreCase = true) }.distinct()
+            }.orEmpty()
+                .map { it.replace(Regex("""^[*•·\-–]\s*"""), "") }
+                .filterNot { it.isEmpty() || it.equals("notes", ignoreCase = true) }
+                .distinct()
             if (notes.isNotEmpty()) result = result.copy(notes = notes)
         }
         return result
@@ -309,6 +332,6 @@ object RecipeParser {
     /** Decodes entities, strips stray tags, and normalizes whitespace. */
     internal fun clean(raw: String): String {
         val decoded = if (raw.contains('&') || raw.contains('<')) Jsoup.parseBodyFragment(raw).text() else raw
-        return decoded.replace(' ', ' ').replace(Regex("""\s+"""), " ").trim()
+        return decoded.replace(Regex("""[\s\p{Z}]+"""), " ").trim()
     }
 }
