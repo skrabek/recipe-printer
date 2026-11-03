@@ -1,0 +1,363 @@
+/* ==========================================================================
+   Recipe Print System — US Letter, 8.5 × 11 in
+   Built on CSS Paged Media (@page, margin boxes, fragmentation control) and
+   rendered by Chromium in Android's WebView print pipeline.
+
+   1. Fonts       4. Masthead       7. Notes & nutrition
+   2. Tokens      5. Facts bar      8. Colophon
+   3. Page        6. Body grid      9. Options & preview
+   ========================================================================== */
+
+/* 1. Fonts — SIL Open Font License, bundled in assets/fonts ---------------- */
+
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("fonts/source-serif-4-roman.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("fonts/source-serif-4-italic.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: italic;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+}
+
+/* 2. Tokens ----------------------------------------------------------------
+   Type is set in points on a major-third scale (×1.25) anchored at 10pt body.
+   --size is the reader's text-size choice; --fit is set by fit.js to pull a
+   nearly-one-page recipe onto a single sheet. Spacing follows a 4pt grid.   */
+
+:root {
+  --size: 1;
+  --fit: 1;
+  --s: calc(var(--size) * var(--fit));
+
+  --serif: "Source Serif 4", "Noto Serif", Georgia, serif;
+  --sans: "Inter", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --t-micro: calc(6.75pt * var(--s));
+  --t-small: calc(8.5pt * var(--s));
+  --t-ingredient: calc(9.25pt * var(--s));
+  --t-body: calc(10.25pt * var(--s));
+  --t-lead: calc(11.5pt * var(--s));
+  --t-fact: calc(12pt * var(--s));
+  --t-step: calc(14pt * var(--s));
+  --t-title: calc(30pt * var(--s));
+  --lh-tight: 1.08;
+  --lh-body: 1.4;
+
+  --sp-1: calc(4pt * var(--s));
+  --sp-2: calc(8pt * var(--s));
+  --sp-3: calc(12pt * var(--s));
+  --sp-4: calc(16pt * var(--s));
+  --sp-5: calc(24pt * var(--s));
+
+  --ink: #1c1917;
+  --ink-2: #44403c;
+  --ink-3: #78716c;
+  --hair: #d6d3d1;
+  --accent: #9a3412;
+  --paper: #ffffff;
+
+  --rule-heavy: 1.5pt;
+  --rule: 0.75pt;
+  --rule-hair: 0.5pt;
+
+  /* Page geometry: 8.5in − 2 × 0.55in = 7.4in live width; 11in − 0.5in − 0.65in = 9.85in live height. */
+  --live-w: 7.4in;
+  --live-h: 9.85in;
+  --gutter: 0.3in;
+  --col-ingredients: 2.3in;
+  --photo-w: 2.1in;
+  --photo-h: 1.7in;
+}
+
+/* 3. Page ------------------------------------------------------------------ */
+
+@page {
+  size: 8.5in 11in;
+  margin: 0.5in 0.55in 0.65in;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  font-kerning: normal;
+  font-variant-numeric: lining-nums;
+  text-rendering: optimizeLegibility;
+  orphans: 2;
+  widows: 2;
+}
+
+.sheet-inner { position: relative; }
+
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+
+/* 4. Masthead -------------------------------------------------------------- */
+
+.masthead {
+  display: grid;
+  grid-template-columns: 1fr;
+  column-gap: var(--gutter);
+  align-items: end;
+}
+.masthead.has-photo { grid-template-columns: 1fr var(--photo-w); }
+
+.kicker {
+  font: 600 var(--t-micro)/1 var(--sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: var(--sp-2);
+}
+
+.title {
+  font: 640 var(--t-title)/var(--lh-tight) var(--serif);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.title.long { font-size: calc(25pt * var(--s)); }
+.title.xlong { font-size: calc(21pt * var(--s)); }
+
+.dek {
+  margin-top: var(--sp-2);
+  max-width: 5.2in;
+  font: italic 400 var(--t-lead)/1.4 var(--serif);
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.byline {
+  margin-top: var(--sp-2);
+  font: 500 var(--t-small)/1.3 var(--sans);
+  color: var(--ink-3);
+}
+
+.photo {
+  width: var(--photo-w);
+  height: var(--photo-h);
+  overflow: hidden;
+  background: #f5f5f4;
+}
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 5. Facts bar ------------------------------------------------------------- */
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  margin: var(--sp-3) 0 var(--sp-4);
+  border-top: var(--rule-heavy) solid var(--ink);
+  border-bottom: var(--rule-hair) solid var(--hair);
+}
+.fact {
+  padding: calc(5pt * var(--s)) calc(14pt * var(--s)) calc(6pt * var(--s)) 0;
+  margin-right: calc(14pt * var(--s));
+  border-right: var(--rule-hair) solid var(--hair);
+}
+.fact:last-child { border-right: 0; margin-right: 0; }
+.fact dt {
+  font: 600 var(--t-micro)/1.2 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.fact dd {
+  margin-top: calc(2pt * var(--s));
+  font: 500 var(--t-fact)/1.2 var(--serif);
+}
+
+/* 6. Body grid ------------------------------------------------------------- */
+
+.body {
+  display: grid;
+  grid-template-columns: var(--col-ingredients) 1fr;
+  column-gap: var(--gutter);
+  align-items: start;
+}
+.body.stacked { display: block; }
+.body.stacked .ingredients { margin-bottom: var(--sp-4); }
+.body.stacked .ingredient-list,
+.body.stacked .method-steps { column-count: 2; column-gap: var(--gutter); }
+
+.section-label {
+  font: 700 var(--t-micro)/1 var(--sans);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding-bottom: calc(5pt * var(--s));
+  margin-bottom: calc(6pt * var(--s));
+  border-bottom: var(--rule) solid var(--ink);
+  break-after: avoid;
+}
+.section-label .aside {
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-left: 0.5em;
+}
+
+.group-label {
+  font: italic 600 var(--t-ingredient)/1.25 var(--serif);
+  margin: var(--sp-3) 0 calc(2pt * var(--s));
+  break-after: avoid;
+}
+.ingredient-list > .group-label:first-child,
+.method-steps > .group-label:first-child { margin-top: calc(2pt * var(--s)); }
+
+.ingredients ul { list-style: none; padding: 0; }
+.ingredients li {
+  position: relative;
+  padding: calc(3.25pt * var(--s)) 0 calc(3.25pt * var(--s)) calc(13pt * var(--s));
+  border-bottom: var(--rule-hair) solid var(--hair);
+  font: 400 var(--t-ingredient)/1.3 var(--sans);
+  break-inside: avoid;
+}
+.ingredients li:last-child { border-bottom: 0; }
+.ingredients .box {
+  position: absolute;
+  left: 0;
+  top: calc(3.25pt * var(--s) + 0.3em);
+  width: calc(6.5pt * var(--s));
+  height: calc(6.5pt * var(--s));
+  border: var(--rule) solid var(--ink-3);
+  border-radius: 1pt;
+  box-sizing: border-box;
+}
+.no-checkboxes .ingredients li { padding-left: 0; }
+.no-checkboxes .ingredients .box { display: none; }
+.qty { font-weight: 650; font-variant-numeric: lining-nums; }
+
+.method { counter-reset: step; }
+.method ol { list-style: none; padding: 0; }
+.method li {
+  counter-increment: step;
+  position: relative;
+  padding-left: calc(26pt * var(--s));
+  margin-bottom: calc(9pt * var(--s));
+  hyphens: auto;
+  break-inside: avoid;
+}
+.method li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: calc(-0.5pt * var(--s));
+  width: calc(20pt * var(--s));
+  font: 700 var(--t-step)/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.method .group-label { font-size: var(--t-body); margin-bottom: calc(5pt * var(--s)); }
+
+/* 7. Notes & nutrition ----------------------------------------------------- */
+
+.notes { margin-top: var(--sp-3); }
+.notes-body { max-width: 5in; }
+.notes p {
+  font: 400 var(--t-small)/1.42 var(--serif);
+  color: var(--ink-2);
+  margin-bottom: calc(5pt * var(--s));
+  break-inside: avoid;
+}
+.notes.long .notes-body { max-width: none; column-count: 2; column-gap: var(--gutter); }
+
+.nutrition {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(2pt * var(--s)) calc(12pt * var(--s));
+  margin-top: var(--sp-3);
+  padding-top: calc(6pt * var(--s));
+  border-top: var(--rule-hair) solid var(--hair);
+  font: 400 var(--t-micro)/1.3 var(--sans);
+  color: var(--ink-3);
+  break-inside: avoid;
+}
+.nutrition b {
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* 8. Colophon -------------------------------------------------------------- */
+
+.colophon {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+  padding-top: calc(6pt * var(--s));
+  border-top: var(--rule-hair) solid var(--hair);
+  font: 400 var(--t-micro)/1.35 var(--sans);
+  color: var(--ink-3);
+  break-inside: avoid;
+}
+.colophon .source { word-break: break-all; }
+.colophon .printed { white-space: nowrap; }
+
+/* 9. Options & preview ----------------------------------------------------- */
+
+.ink-saver { --accent: var(--ink); --ink-3: #57534e; }
+.ink-saver .photo img { filter: grayscale(1) contrast(0.92) brightness(1.06); }
+.ink-saver .photo { background: none; }
+
+@media screen {
+  html { background: #e7e5e4; }
+  body { background: transparent; padding: 24px 0 64px; }
+  .sheet {
+    box-sizing: content-box;
+    width: var(--live-w);
+    min-height: var(--live-h);
+    margin: 0 auto;
+    padding: 0.5in 0.55in 0.65in;
+    background: var(--paper);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.14), 0 10px 28px rgb(0 0 0 / 0.10);
+  }
+  .page-guide {
+    position: absolute;
+    left: -0.55in;
+    right: -0.55in;
+    height: 0;
+    border-top: 1px dashed #a8a29e;
+    pointer-events: none;
+  }
+  .page-guide::after {
+    content: attr(data-label);
+    position: absolute;
+    right: 6px;
+    top: 3px;
+    font: 600 10px/1 var(--sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #a8a29e;
+  }
+}
+
+@media print {
+  html, body { background: var(--paper); }
+  .page-guide { display: none; }
+}
