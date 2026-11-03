@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- sheet -->
+    <path android:fillColor="#FFFBF7"
+        android:pathData="M38,30h32a2,2 0,0 1,2 2v44a2,2 0,0 1,-2 2h-32a2,2 0,0 1,-2 -2v-44a2,2 0,0 1,2 -2z" />
+    <!-- title -->
+    <path android:fillColor="#9A3412" android:pathData="M42,36h18v4h-18z" />
+    <!-- ingredient column -->
+    <path android:fillColor="#57534E" android:pathData="M42,46h9v1.6h-9zM42,50h9v1.6h-9zM42,54h9v1.6h-9zM42,58h9v1.6h-9z" />
+    <!-- method column -->
+    <path android:fillColor="#1C1917" android:pathData="M55,46h12v1.6h-12zM55,50h12v1.6h-12zM55,54h12v1.6h-12zM55,58h12v1.6h-12zM55,62h12v1.6h-12zM55,66h8v1.6h-8z" />
+    <!-- footer rule -->
+    <path android:fillColor="#A8A29E" android:pathData="M42,72h24v1h-24z" />
+</vector>
