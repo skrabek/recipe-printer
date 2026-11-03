@@ -7,6 +7,9 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,6 +33,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -43,12 +47,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.skrabek.recipeprinter.model.Recipe
+import com.skrabek.recipeprinter.parse.UnitSystem
 import com.skrabek.recipeprinter.print.LayoutBridge
 import com.skrabek.recipeprinter.print.PrintOptions
 import com.skrabek.recipeprinter.print.PrintSupport
@@ -111,18 +117,73 @@ fun RecipeScreen(recipe: Recipe, state: UiState, viewModel: RecipeViewModel) {
             )
         },
     ) { padding ->
-        PrintPreview(
-            html = html,
-            onLayout = { pages -> viewModel.onLayout(pages) },
-            onWebView = { webView = it },
-            modifier = Modifier.padding(padding).fillMaxSize(),
-        )
+        Column(Modifier.padding(padding).fillMaxSize()) {
+            QuantityControls(options, viewModel::updateOptions)
+            PrintPreview(
+                html = html,
+                onLayout = { pages -> viewModel.onLayout(pages) },
+                onWebView = { webView = it },
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+            )
+        }
     }
 
     if (showOptions) {
         ModalBottomSheet(onDismissRequest = { showOptions = false }) {
             LayoutOptions(recipe, options, viewModel::updateOptions)
         }
+    }
+}
+
+/** Batch size and measurement units: the two things people change on most recipes, kept in view. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun QuantityControls(options: PrintOptions, onChange: (PrintOptions) -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            ControlRow("Batch") {
+                val batches = listOf(0.5 to "½×", 1.0 to "1×", 2.0 to "2×", 3.0 to "3×")
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    batches.forEachIndexed { index, (value, label) ->
+                        SegmentedButton(
+                            selected = options.batch == value,
+                            onClick = { onChange(options.copy(batch = value)) },
+                            shape = SegmentedButtonDefaults.itemShape(index, batches.size),
+                            icon = {},
+                        ) { Text(label) }
+                    }
+                }
+            }
+            ControlRow("Units") {
+                val systems = UnitSystem.entries
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    systems.forEachIndexed { index, system ->
+                        SegmentedButton(
+                            selected = options.units == system,
+                            onClick = { onChange(options.copy(units = system)) },
+                            shape = SegmentedButtonDefaults.itemShape(index, systems.size),
+                            icon = {},
+                        ) { Text(system.label, maxLines = 1) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ControlRow(label: String, content: @Composable () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.width(56.dp),
+        )
+        Box(Modifier.weight(1f)) { content() }
     }
 }
 
@@ -179,18 +240,6 @@ private fun LayoutOptions(recipe: Recipe, options: PrintOptions, onChange: (Prin
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
         )
-
-        OptionLabel("Batch size")
-        val batches = listOf(0.5 to "½×", 1.0 to "1×", 2.0 to "2×", 3.0 to "3×")
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
-            batches.forEachIndexed { index, (value, label) ->
-                SegmentedButton(
-                    selected = options.batch == value,
-                    onClick = { onChange(options.copy(batch = value)) },
-                    shape = SegmentedButtonDefaults.itemShape(index, batches.size),
-                ) { Text(label) }
-            }
-        }
 
         OptionLabel("Text size")
         val sizes = TextSize.entries

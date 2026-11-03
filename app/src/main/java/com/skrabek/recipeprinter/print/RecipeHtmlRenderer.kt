@@ -2,6 +2,8 @@ package com.skrabek.recipeprinter.print
 
 import com.skrabek.recipeprinter.model.Recipe
 import com.skrabek.recipeprinter.parse.IngredientScaler
+import com.skrabek.recipeprinter.parse.UnitConverter
+import com.skrabek.recipeprinter.parse.UnitSystem
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -90,13 +92,17 @@ object RecipeHtmlRenderer {
             append("<div class=\"body").append(if (stacked) " stacked" else "").append("\">")
             if (recipe.ingredientGroups.isNotEmpty()) {
                 append("<section class=\"ingredients\"><h2 class=\"section-label\">Ingredients")
-                if (batch != 1.0) append("<span class=\"aside\">").append(batchLabel(batch)).append(" batch</span>")
+                val asides = listOfNotNull(
+                    "${batchLabel(batch)} batch".takeIf { batch != 1.0 },
+                    options.units.label.takeIf { options.units != UnitSystem.AsWritten },
+                )
+                if (asides.isNotEmpty()) append("<span class=\"aside\">").append(asides.joinToString(" · ")).append("</span>")
                 append("</h2><div class=\"ingredient-list\">")
                 recipe.ingredientGroups.forEach { group ->
                     group.name?.let { append("<h3 class=\"group-label\">").append(esc(it)).append("</h3>") }
                     append("<ul>")
                     group.items.forEach { line ->
-                        val split = IngredientScaler.split(IngredientScaler.scale(line, batch))
+                        val split = IngredientScaler.split(UnitConverter.ingredient(line, batch, options.units))
                         append("<li><span class=\"box\"></span>")
                         if (split.quantity.isNotEmpty()) {
                             append("<span class=\"qty\">").append(esc(split.quantity)).append("</span> ")
@@ -112,7 +118,7 @@ object RecipeHtmlRenderer {
                 recipe.instructionSections.forEach { section ->
                     section.name?.let { append("<h3 class=\"group-label\">").append(esc(it)).append("</h3>") }
                     append("<ol>")
-                    section.steps.forEach { append("<li>").append(esc(it)).append("</li>") }
+                    section.steps.forEach { append("<li>").append(esc(UnitConverter.text(it, options.units))).append("</li>") }
                     append("</ol>")
                 }
                 append("</div></section>")
@@ -124,7 +130,7 @@ object RecipeHtmlRenderer {
                 val long = recipe.notes.sumOf { it.length } > 160
                 append("<section class=\"notes").append(if (long) " long" else "").append("\">")
                 append("<h2 class=\"section-label\">Notes</h2><div class=\"notes-body\">")
-                recipe.notes.forEach { append("<p>").append(esc(it)).append("</p>") }
+                recipe.notes.forEach { append("<p>").append(esc(UnitConverter.text(it, options.units))).append("</p>") }
                 append("</div></section>")
             }
 

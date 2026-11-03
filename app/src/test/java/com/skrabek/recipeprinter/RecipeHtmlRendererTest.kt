@@ -53,6 +53,9 @@ class RecipeHtmlRendererTest {
         val out = File("build/print-preview").apply { mkdirs() }
         val base = assetsDir.absoluteFile.toURI().toString()
         val date = LocalDate.of(2026, 11, 3)
+        File(out, "metric-2x.html").writeText(
+            RecipeHtmlRenderer.render(SAMPLE, PrintOptions(batch = 2.0, units = com.skrabek.recipeprinter.parse.UnitSystem.Metric), assets, date, base),
+        )
         File(out, "one-page.html").writeText(RecipeHtmlRenderer.render(SAMPLE, PrintOptions(showNutrition = true), assets, date, base))
         File(out, "ink-saver-large.html").writeText(
             RecipeHtmlRenderer.render(SAMPLE, PrintOptions(inkSaver = true, textSize = com.skrabek.recipeprinter.print.TextSize.Large, checkboxes = false), assets, date, base),

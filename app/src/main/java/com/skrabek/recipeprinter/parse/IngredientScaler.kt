@@ -10,7 +10,7 @@ import kotlin.math.roundToInt
  */
 object IngredientScaler {
     private const val VULGAR = "½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞"
-    private const val NUMBER =
+    internal const val NUMBER =
         // A comma only counts as a decimal mark for 1–2 digits, so "1,000 g" is left alone.
         """(?:\d+\s+\d+\s*/\s*\d+|\d+\s*/\s*\d+|\d+(?:\.\d+|,\d{1,2}(?!\d))?\s*[$VULGAR]?|[$VULGAR])"""
     private val leading = Regex("""^\s*($NUMBER)(?:\s*(?:-|–|—|to)\s*($NUMBER))?(?=\s|$|[a-zA-Z(])""")

@@ -8,8 +8,15 @@ no ads, no life story, just the recipe.
 - **Paste a link** on the home screen and tap **Get recipe**, or
 - **Share from Chrome** (or any app) → **Recipe Printer**. The page is fetched right away.
 
-The recipe opens in a page preview. **Layout** lets you change batch size (½× to 3×, which rescales
-ingredient quantities and the yield), text size, binder margin, fit-to-one-page, photo, ink saver, checkboxes, notes and
+The recipe opens in a page preview. Two controls sit above it:
+
+- **Batch** (½×, 1×, 2×, 3×) rescales ingredient amounts and the yield, using kitchen fractions (½, ⅓, ¾…).
+- **Units** (Original, US, Metric) converts ingredients, measurements in the steps, and oven temperatures.
+  Common dry ingredients (flour, sugars, butter, cocoa, oats, rice, chocolate chips) are weighed in grams in
+  Metric mode. Teaspoons and tablespoons stay as they are, and when a page already gives both systems
+  ("1 cup (240 ml)", "350°F (180°C)") the matching one is kept.
+
+**Layout** has text size, binder margin, fit-to-one-page, photo, ink saver, checkboxes, notes and
 nutrition. **Print** opens the Android print dialog with Letter paper preselected. From there you can
 pick any installed printer or **Save as PDF**.
 
@@ -22,6 +29,7 @@ Recipes you've opened are kept on the device under **Recent**, so you can reprin
 | Extraction: schema.org `Recipe` JSON-LD (incl. `@graph`, `HowToSection`, `@id` refs) with microdata fallback; ingredient groups and notes from WP Recipe Maker / Tasty Recipes markup | `parse/RecipeParser.kt` |
 | Fetching: plain HTTP first, then an off-screen WebView for script-rendered or bot-protected sites | `net/RecipeFetcher.kt` |
 | Quantity scaling to kitchen fractions (½, ⅓, ¾…) | `parse/IngredientScaler.kt` |
+| US ↔ metric conversion, cup weights, oven temperatures | `parse/UnitConverter.kt` |
 | Print design system: CSS Paged Media stylesheet | `assets/print/recipe.css` |
 | One-page fitting and page-break guides | `assets/print/fit.js` |
 | HTML renderer | `print/RecipeHtmlRenderer.kt` |
