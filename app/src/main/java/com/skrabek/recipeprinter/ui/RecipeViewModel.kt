@@ -10,12 +10,14 @@ import com.skrabek.recipeprinter.net.RecipeFetcher
 import com.skrabek.recipeprinter.parse.UrlExtractor
 import com.skrabek.recipeprinter.print.PrintOptions
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 
 data class UiState(
@@ -28,14 +30,17 @@ data class UiState(
     val recents: List<Recipe> = emptyList(),
     /** Page count reported by the laid-out preview; null while it is laying out. */
     val pages: Int? = null,
+    /** A page being loaded in the on-screen browser because the direct download was refused. */
+    val browserUrl: String? = null,
 )
 
 class RecipeViewModel(app: Application) : AndroidViewModel(app) {
-    private val fetcher = RecipeFetcher(app)
+    private val fetcher = RecipeFetcher()
     private val store = RecipeStore(app)
     private val prefs = app.getSharedPreferences("print_options", Context.MODE_PRIVATE)
     private val json = Json { ignoreUnknownKeys = true }
     private var fetchJob: Job? = null
+    private var browserPage: CompletableDeferred<String?>? = null
 
     private val _state = MutableStateFlow(UiState(options = loadOptions()))
     val state: StateFlow<UiState> = _state.asStateFlow()
@@ -56,7 +61,7 @@ class RecipeViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(urlInput = url, loading = true, error = null, status = null) }
         fetchJob = viewModelScope.launch {
             try {
-                val recipe = fetcher.fetch(url) { status -> _state.update { it.copy(status = status) } }
+                val recipe = fetcher.fetch(url, onStatus = { status -> _state.update { it.copy(status = status) } }, renderInBrowser = ::renderInBrowser)
                 val saved = store.save(recipe)
                 _state.update {
                     it.copy(loading = false, status = null, recipe = saved, urlInput = "", pages = null, options = it.options.copy(batch = 1.0))
@@ -67,6 +72,22 @@ class RecipeViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: Exception) {
                 _state.update { it.copy(loading = false, status = null, error = e.message ?: "Something went wrong loading that page.") }
             }
+        }
+    }
+
+    /** Called by the on-screen browser with the page's HTML, or null if it gave up. */
+    fun onBrowserPage(html: String?) {
+        browserPage?.complete(html)
+    }
+
+    private suspend fun renderInBrowser(url: String): String? {
+        val page = CompletableDeferred<String?>().also { browserPage = it }
+        _state.update { it.copy(browserUrl = url) }
+        try {
+            return withTimeoutOrNull(BROWSER_TIMEOUT_MS) { page.await() }
+        } finally {
+            browserPage = null
+            _state.update { it.copy(browserUrl = null) }
         }
     }
 
@@ -108,5 +129,8 @@ class RecipeViewModel(app: Application) : AndroidViewModel(app) {
 
     private companion object {
         const val KEY_OPTIONS = "options"
+
+        /** Long enough to tap through a "verify you're human" check. */
+        const val BROWSER_TIMEOUT_MS = 90_000L
     }
 }

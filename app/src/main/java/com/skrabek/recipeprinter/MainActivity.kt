@@ -9,6 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.skrabek.recipeprinter.ui.BrowserLoader
 import com.skrabek.recipeprinter.ui.HomeScreen
 import com.skrabek.recipeprinter.ui.RecipeScreen
 import com.skrabek.recipeprinter.ui.RecipeViewModel
@@ -31,6 +32,9 @@ class MainActivity : ComponentActivity() {
                 } else {
                     BackHandler { viewModel.close() }
                     RecipeScreen(recipe, state, viewModel)
+                }
+                state.browserUrl?.let { url ->
+                    BrowserLoader(url, onHtml = viewModel::onBrowserPage, onCancel = viewModel::cancel)
                 }
             }
         }
