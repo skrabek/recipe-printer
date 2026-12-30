@@ -55,19 +55,16 @@
         <p>Keep this button in your bookmarks bar. On any recipe page, click it and the recipe opens here. It also works on sites that turn the link box away, because you've already opened the page yourself.</p>
         <p class="drag"><a class="bookmark" id="bookmark" href="./">Print this recipe</a> <span>Drag this to your bookmarks bar</span></p>
         <p class="hint">Can't see the bar? Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>B</kbd>, or <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>B</kbd> on a Mac.</p>
-        <details>
-          <summary>On a phone</summary>
-          <p><button type="button" id="copy">Copy the button's code</button> <span id="copied" role="status"></span></p>
-          <ol>
-            <li>Bookmark any page.</li>
-            <li>Edit that bookmark. Name it <b>Print this recipe</b> and replace its address with the code you copied.</li>
-            <li>On a recipe page, choose the bookmark. On iPhone it's in Safari's bookmarks. In Chrome on Android, type its name in the address bar and tap the bookmark that appears.</li>
-          </ol>
-        </details>
+      </section>
+      <section class="phone-help" aria-labelledby="phone-title">
+        <h2 id="phone-title">On your phone</h2>
+        <p>Copy the link from a recipe page and paste it above.</p>
+        <p id="android" hidden>Or install Recipe Printer from Chrome's menu. Then on any recipe page, tap <b>Share</b> and choose <b>Recipe Printer</b>.</p>
+        <p>Some big recipe sites don't let the link box read their pages. For now, those only work from a computer.</p>
       </section>
 
       <footer class="privacy">
-        <p><b>What leaves your device.</b> Recent recipes and your layout choices stay in this browser. A link you paste goes to a small helper program, which reads that page for you and keeps nothing. The bookmark button doesn't use the helper. If you turn on the photo, it loads from the recipe's own site.</p>
+        <p><b>What leaves your device.</b> Recent recipes and your layout choices stay in this browser. A link you paste goes to a small helper program, which reads that page for you and keeps nothing.<span class="computer-only"> The bookmark button doesn't use the helper.</span> If you turn on the photo, it loads from the recipe's own site.</p>
       </footer>
     </div>
 

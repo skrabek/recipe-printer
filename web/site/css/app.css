@@ -78,18 +78,20 @@ h2 { margin: 0 0 0.5rem; font: 600 1.5rem/1.2 var(--serif); letter-spacing: -0.0
 #message p { margin: 0.25rem 0; }
 #message > a { padding: 0.625rem 0; font-weight: 600; }
 
-.button-help { margin-top: 1.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
-.button-help > p { max-width: 38rem; margin: 0 0 1rem; color: var(--muted); }
+.button-help, .phone-help { margin-top: 1.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+.button-help > p, .phone-help > p { max-width: 38rem; margin: 0 0 1rem; color: var(--muted); }
 .drag { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
 .bookmark { border: 2px dashed var(--accent); background: var(--tint); color: var(--accent); text-decoration: none; cursor: grab; }
 .bookmark:active { cursor: grabbing; }
 .button-help.suggested .bookmark { border-style: solid; }
 .hint { font-size: 0.875rem; }
 kbd { padding: 0.125rem 0.375rem; border: 1px solid var(--line); border-radius: 0.25rem; background: var(--raised); color: var(--text); font: 500 0.8125rem var(--sans); }
-details { max-width: 38rem; color: var(--muted); }
-summary { padding: 0.625rem 0; color: var(--accent); font-weight: 600; cursor: pointer; }
-details ol { margin: 0; padding-left: 1.25rem; }
-details li { padding: 0.25rem 0; }
+/* A bookmark button can't be dragged by touch, so phones and tablets get their own section instead. */
+.phone-help { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .button-help, .computer-only { display: none; }
+  .phone-help { display: block; }
+}
 .privacy { max-width: 38rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); font-size: 0.875rem; color: var(--muted); }
 .privacy p { margin: 0; }
 .privacy b { color: var(--text); }

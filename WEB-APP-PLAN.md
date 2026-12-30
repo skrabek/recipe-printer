@@ -47,7 +47,7 @@ I requested the same ten recipe pages from three places, under an honest name. *
 
 | Route | Works | Fails | Phone / desktop | Effort and upkeep |
 |---|---|---|---|---|
-| **Bookmark button** | Any page you can open | Some sites in Firefox ([open bug](https://bugzilla.mozilla.org/show_bug.cgi?id=866522)) | Fiddly setup / one click | Small, little upkeep |
+| **Bookmark button** | Any page you can open | Some sites in Firefox ([open bug](https://bugzilla.mozilla.org/show_bug.cgi?id=866522)) | Not offered, setup is too fiddly / one click | Small, little upkeep |
 | **Link box + Worker** | Sites that answer the Worker | Human checks, refusals, pages built by script | Easiest on both | Medium, needs looking after |
 | **Paste the page** | Page text, as a last resort | Copying drops the hidden recipe data **[tested on 4 sites]** | Awkward / fine | Medium, less accurate |
 | **Browser extension** | Same as the button, smoother | [Ordinary Chrome on Android](https://dev.to/extensionbooster/chrome-extensions-on-android-which-browsers-work-in-2026-2bd5) | No / best | Medium, store reviews |

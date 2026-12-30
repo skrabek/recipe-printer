@@ -117,7 +117,7 @@ async function getRecipe(typed) {
       location.hash = `recipe=${remember(found)}`;
       return;
     }
-    const { text, button } = explain(answer.ok ? "no-recipe" : answer.reason, url);
+    const { text, button } = explain(answer.ok ? "no-recipe" : answer.reason, url, matchMedia("(hover: none) and (pointer: coarse)").matches);
     say(text, { link: button ? url : null });
     $("button-help").classList.toggle("suggested", button);
   } catch (error) {
@@ -229,10 +229,7 @@ $("bookmark").onclick = (event) => {
   event.preventDefault();
   say("Drag that button to your bookmarks bar, then click it on a recipe page.");
 };
-$("copy").onclick = async () => {
-  const copied = await navigator.clipboard.writeText(bookmarkAddress(app)).then(() => true, () => false);
-  $("copied").textContent = copied ? "Copied" : "Your browser blocked copying";
-};
+$("android").hidden = !/Android/.test(navigator.userAgent);
 $("link-form").onsubmit = (event) => {
   event.preventDefault();
   getRecipe($("link").value);

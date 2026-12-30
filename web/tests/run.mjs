@@ -99,6 +99,17 @@ test("link box explains every kind of no", async (page) => {
   assert.match(await message(page), /doesn't look like a link/);
 });
 
+test("phones are offered the link box, never the bookmark button", async (page) => {
+  assert.equal(await page.isVisible("#button-help"), false);
+  assert.ok(await page.isVisible("#phone-title"));
+  assert.ok(await page.isVisible("#android"));
+  assert.doesNotMatch(await page.innerText("body"), /bookmark/i);
+  await helper(page, { ok: false, reason: "refused" });
+  await paste(page, "https://www.cook.example/soup");
+  await page.waitForFunction(() => !document.querySelector("#get").disabled);
+  assert.equal(await message(page), "cook.example doesn't let the link box read its pages. For now, that site only works from a computer.");
+}, { viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true, userAgent: "Mozilla/5.0 (Linux; Android 16) Chrome/150 Mobile" });
+
 test("link box can be cancelled", async (page) => {
   await helper(page, "hang");
   await paste(page, "https://cook.example/soup");
@@ -280,7 +291,7 @@ for (const [size, viewport] of Object.entries(sizes)) for (const colorScheme of 
     await openSoup(page);
     await page.goto(APP);
     await check("recent");
-  }, { viewport, colorScheme });
+  }, { viewport, colorScheme, ...(viewport.width < 500 && { isMobile: true, hasTouch: true }) });
 
 // ------------------------------------------------------------------ Running
 
