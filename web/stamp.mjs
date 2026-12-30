@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 /** @returns sw.js as text, with its VERSION and FILES filled in */
 export function stamped(folder, extra = []) {
   const files = readdirSync(folder, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile() && !/^(sw\.js|\.htaccess|.*\.txt)$/.test(entry.name))
+    .filter((entry) => entry.isFile() && !/^(sw\.js|share\.png|\.htaccess|.*\.txt)$/.test(entry.name))
     .map((entry) => join(entry.parentPath, entry.name).slice(folder.length + 1).replaceAll("\\", "/")).concat(extra).sort();
   const hash = createHash("sha256");
   for (const file of files) hash.update(file).update(readFileSync(join(folder, file)));

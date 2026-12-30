@@ -1,6 +1,6 @@
 # Recipe Printer for the web
 
-Turns a recipe page into a clean Letter printout, in the browser. It's online, unlisted, at https://projects.skrabek.com/recipe-printer/. The reasons behind it are in [WEB-APP-PLAN.md](../WEB-APP-PLAN.md).
+Turns a recipe page into a clean Letter printout, in the browser. It's online, but hidden from search engines for now, at https://projects.skrabek.com/recipe-printer/. The reasons behind it are in [WEB-APP-PLAN.md](../WEB-APP-PLAN.md).
 
 ```
 cd web
@@ -22,8 +22,9 @@ On this computer the link box runs the helper's own code from `../worker`, so pa
 | `js/saved.js` | Recent recipes and layout choices, in this browser only |
 | `sw.js` | Offline. `stamp.mjs` fills in its file list |
 | `icon.svg`, `icon-192.png`, `icon-512.png` | Drawn by `icons.mjs`. Change the icon there, not in the files |
+| `share.png` | The preview people see when the link is posted. Drawn by `share.mjs` from the sample recipe and the real sheet |
 
 - The Android app has its own copy of these rules. A fix to one needs the same fix in the other.
 - The button copies `pickUp()` into a bookmark, so people who already have it keep the old version after a change. Keep `readBookmark()` and `fromBookmark()` able to read what older buttons send.
 - To publish a change, commit it here, then run `bash deploy.sh` in `Documents/projects-site`. That build adds the projects bar and runs `stamp.mjs`.
-- `index.html` has a `noindex` tag while the app is unlisted. Remove it at launch, and add a card to the landing page.
+- `index.html` has a `noindex` tag that keeps the app out of search engines. Remove it at launch.
