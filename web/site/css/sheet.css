@@ -1,0 +1,367 @@
+/* The printed page: US Letter, 8.5 x 11 in. From recipe.css in the Android app, with every rule kept inside .sheet so it
+   can share a page with the app around it. js/sheet.js writes the @page rule (paper size, margins, running footer). */
+
+/* 1. Fonts — SIL Open Font License, in fonts/ ---------------- */
+
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("../fonts/source-serif-4-roman.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("../fonts/source-serif-4-italic.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 2. Tokens ----------------------------------------------------------------
+   Type is set in points on a major-third scale (×1.25) anchored at 10pt body.
+   --size is the reader's text-size choice; --fit is set by fitSheet() in sheet.js to pull a
+   nearly-one-page recipe onto a single sheet. Spacing follows a 4pt grid.   */
+
+.sheet {
+  --size: 1;
+  --fit: 1;
+  --s: calc(var(--size) * var(--fit));
+
+  --serif: "Source Serif 4", "Noto Serif", Georgia, serif;
+  --sans: "Inter", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --t-micro: calc(6.75pt * var(--s));
+  --t-small: calc(8.5pt * var(--s));
+  --t-ingredient: calc(9.25pt * var(--s));
+  --t-body: calc(10.25pt * var(--s));
+  --t-lead: calc(11.5pt * var(--s));
+  --t-fact: calc(12pt * var(--s));
+  --t-step: calc(14pt * var(--s));
+  --t-title: calc(30pt * var(--s));
+  --lh-tight: 1.08;
+  --lh-body: 1.4;
+
+  --sp-1: calc(4pt * var(--s));
+  --sp-2: calc(8pt * var(--s));
+  --sp-3: calc(12pt * var(--s));
+  --sp-4: calc(16pt * var(--s));
+  --sp-5: calc(24pt * var(--s));
+
+  --ink: #1c1917;
+  --ink-2: #44403c;
+  --ink-3: #78716c;
+  --hair: #d6d3d1;
+  --accent: #9a3412;
+  --paper: #ffffff;
+
+  --rule-heavy: 1.5pt;
+  --rule: 0.75pt;
+  --rule-hair: 0.5pt;
+
+  /* Page geometry. Side margins are overridden per print (binder option); sheet.js writes a
+     matching @page rule. Live height: 11in − 0.5in − 0.65in = 9.85in. */
+  --margin-left: 0.55in;
+  --margin-right: 0.55in;
+  --live-w: calc(8.5in - var(--margin-left) - var(--margin-right));
+  --live-h: 9.85in;
+  --gutter: 0.3in;
+  --col-ingredients: 2.3in;
+  --photo-w: 2.1in;
+  --photo-h: 1.7in;
+}
+
+/* 3. Page ------------------------------------------------------------------ */
+
+
+.sheet {
+  -webkit-text-size-adjust: 100%;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.sheet {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  font-kerning: normal;
+  font-variant-numeric: lining-nums;
+  text-rendering: optimizeLegibility;
+  orphans: 2;
+  widows: 2;
+}
+
+.sheet .sheet-inner { position: relative; }
+
+.sheet :is(h1, h2, h3, p, ul, ol, dl, dd, figure) { margin: 0; }
+
+/* 4. Masthead -------------------------------------------------------------- */
+
+.sheet .masthead {
+  display: grid;
+  grid-template-columns: 1fr;
+  column-gap: var(--gutter);
+  align-items: end;
+}
+.sheet .masthead.has-photo { grid-template-columns: 1fr var(--photo-w); }
+
+.sheet .kicker {
+  font: 600 var(--t-micro)/1 var(--sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: var(--sp-2);
+}
+
+.sheet .title {
+  font: 640 var(--t-title)/var(--lh-tight) var(--serif);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.sheet .title.long { font-size: calc(25pt * var(--s)); }
+.sheet .title.xlong { font-size: calc(21pt * var(--s)); }
+
+.sheet .dek {
+  margin-top: var(--sp-2);
+  max-width: 5.2in;
+  font: italic 400 var(--t-lead)/1.4 var(--serif);
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.sheet .byline {
+  margin-top: var(--sp-2);
+  font: 500 var(--t-small)/1.3 var(--sans);
+  color: var(--ink-3);
+}
+
+.sheet .photo {
+  width: var(--photo-w);
+  height: var(--photo-h);
+  overflow: hidden;
+  background: #f5f5f4;
+}
+.sheet .photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 5. Facts bar ------------------------------------------------------------- */
+
+.sheet .facts {
+  display: flex;
+  flex-wrap: wrap;
+  margin: var(--sp-3) 0 var(--sp-4);
+  border-top: var(--rule-heavy) solid var(--ink);
+  border-bottom: var(--rule-hair) solid var(--hair);
+}
+.sheet .fact {
+  padding: calc(5pt * var(--s)) calc(14pt * var(--s)) calc(6pt * var(--s)) 0;
+  margin-right: calc(14pt * var(--s));
+  border-right: var(--rule-hair) solid var(--hair);
+}
+.sheet .fact:last-child { border-right: 0; margin-right: 0; }
+.sheet .fact dt {
+  font: 600 var(--t-micro)/1.2 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.sheet .fact dd {
+  margin-top: calc(2pt * var(--s));
+  font: 500 var(--t-fact)/1.2 var(--serif);
+}
+
+/* 6. Body grid ------------------------------------------------------------- */
+
+.sheet .body {
+  display: grid;
+  grid-template-columns: var(--col-ingredients) 1fr;
+  column-gap: var(--gutter);
+  align-items: start;
+}
+.sheet .body.stacked { display: block; }
+.sheet .body.stacked .ingredients { margin-bottom: var(--sp-4); }
+.sheet .body.stacked .ingredient-list,
+.sheet .body.stacked .method-steps { column-count: 2; column-gap: var(--gutter); }
+
+.sheet .section-label {
+  font: 700 var(--t-micro)/1 var(--sans);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding-bottom: calc(5pt * var(--s));
+  margin-bottom: calc(6pt * var(--s));
+  border-bottom: var(--rule) solid var(--ink);
+  break-after: avoid;
+}
+.sheet .section-label .aside {
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-left: 0.5em;
+}
+
+.sheet .group-label {
+  font: italic 600 var(--t-ingredient)/1.25 var(--serif);
+  margin: var(--sp-3) 0 calc(2pt * var(--s));
+  break-after: avoid;
+}
+.sheet .ingredient-list > .group-label:first-child,
+.sheet .method-steps > .group-label:first-child { margin-top: calc(2pt * var(--s)); }
+
+.sheet .ingredients ul { list-style: none; padding: 0; }
+.sheet .ingredients li {
+  position: relative;
+  padding: calc(3.25pt * var(--s)) 0 calc(3.25pt * var(--s)) calc(13pt * var(--s));
+  border-bottom: var(--rule-hair) solid var(--hair);
+  font: 400 var(--t-ingredient)/1.3 var(--sans);
+  break-inside: avoid;
+}
+.sheet .ingredients li:last-child { border-bottom: 0; }
+.sheet .ingredients .box {
+  position: absolute;
+  left: 0;
+  top: calc(3.25pt * var(--s) + 0.3em);
+  width: calc(6.5pt * var(--s));
+  height: calc(6.5pt * var(--s));
+  border: var(--rule) solid var(--ink-3);
+  border-radius: 1pt;
+  box-sizing: border-box;
+}
+.sheet.no-checkboxes .ingredients li { padding-left: 0; }
+.sheet.no-checkboxes .ingredients .box { display: none; }
+.sheet .qty { font-weight: 650; font-variant-numeric: lining-nums; }
+
+.sheet .method { counter-reset: step; }
+.sheet .method ol { list-style: none; padding: 0; }
+.sheet .method li {
+  counter-increment: step;
+  position: relative;
+  padding-left: calc(26pt * var(--s));
+  margin-bottom: calc(9pt * var(--s));
+  hyphens: auto;
+  break-inside: avoid;
+}
+.sheet .method li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: calc(-0.5pt * var(--s));
+  width: calc(20pt * var(--s));
+  font: 700 var(--t-step)/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.sheet .method .group-label { font-size: var(--t-body); margin-bottom: calc(5pt * var(--s)); }
+
+/* 7. Notes & nutrition ----------------------------------------------------- */
+
+.sheet .notes { margin-top: var(--sp-3); }
+.sheet .notes-body { max-width: 5in; }
+.sheet .notes p {
+  font: 400 var(--t-small)/1.42 var(--serif);
+  color: var(--ink-2);
+  margin-bottom: calc(5pt * var(--s));
+  break-inside: avoid;
+}
+.sheet .notes.long .notes-body { max-width: none; column-count: 2; column-gap: var(--gutter); }
+
+.sheet .nutrition {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(2pt * var(--s)) calc(12pt * var(--s));
+  margin-top: var(--sp-3);
+  padding-top: calc(6pt * var(--s));
+  border-top: var(--rule-hair) solid var(--hair);
+  font: 400 var(--t-micro)/1.3 var(--sans);
+  color: var(--ink-3);
+  break-inside: avoid;
+}
+.sheet .nutrition b {
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* 8. Colophon -------------------------------------------------------------- */
+
+.sheet .colophon {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+  padding-top: calc(6pt * var(--s));
+  border-top: var(--rule-hair) solid var(--hair);
+  font: 400 var(--t-micro)/1.35 var(--sans);
+  color: var(--ink-3);
+  break-inside: avoid;
+}
+.sheet .colophon .source { word-break: break-all; }
+.sheet .colophon .printed { white-space: nowrap; }
+
+/* 9. Options & preview ----------------------------------------------------- */
+
+.sheet.ink-saver { --accent: var(--ink); --ink-3: #57534e; }
+.sheet.ink-saver .photo img { filter: grayscale(1) contrast(0.92) brightness(1.06); }
+.sheet.ink-saver .photo { background: none; }
+
+@media screen {
+  .sheet {
+    box-sizing: content-box;
+    width: var(--live-w);
+    min-height: var(--live-h);
+    padding: 0.5in var(--margin-right) 0.65in var(--margin-left);
+    background: var(--paper);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.14), 0 10px 28px rgb(0 0 0 / 0.10);
+  }
+  /* Where a standard 3-hole punch lands (holes 4.25in apart, centered 0.5in from the edge),
+     drawn relative to the live area's top-left corner. Preview only. */
+  .sheet .punch-hole {
+    position: absolute;
+    left: calc(0.5in - var(--margin-left) - 0.14in);
+    width: 0.28in;
+    height: 0.28in;
+    margin-top: -0.14in;
+    border-radius: 50%;
+    border: 1px dashed #c4bdb8;
+    box-sizing: border-box;
+    pointer-events: none;
+  }
+  .sheet .page-guide {
+    position: absolute;
+    left: calc(-1 * var(--margin-left));
+    right: calc(-1 * var(--margin-right));
+    height: 0;
+    border-top: 1px dashed #a8a29e;
+    pointer-events: none;
+  }
+  .sheet .page-guide::after {
+    content: attr(data-label);
+    position: absolute;
+    right: 6px;
+    top: 3px;
+    font: 600 10px/1 var(--sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #a8a29e;
+  }
+}
+
+@media print {
+  html, body { background: var(--paper); }
+  .sheet .page-guide, .sheet .punch-hole { display: none; }
+}

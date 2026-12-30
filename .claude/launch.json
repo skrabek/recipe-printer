@@ -1,0 +1,4 @@
+{
+  "version": "0.0.1",
+  "configurations": [{ "name": "recipe-printer", "runtimeExecutable": "node", "runtimeArgs": ["web/server.mjs"], "port": 4191, "url": "http://127.0.0.1:4191" }]
+}

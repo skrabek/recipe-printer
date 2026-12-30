@@ -1,0 +1,24 @@
+{
+  "name": "recipe-printer",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  // No logs, so the links people paste are never kept.
+  "observability": { "enabled": false },
+  "vars": {
+    // The off switch: anything but "yes" turns the link box off. The rest of the app keeps working.
+    "ENABLED": "yes",
+    // Only these sites may use the Worker from a browser. Separate with commas.
+    "ALLOWED_ORIGINS": "https://projects.skrabek.com",
+    // Sites whose owners asked to be left out. Separate with commas; covers their subdomains too.
+    "BLOCKED_SITES": ""
+  },
+  // Counted separately in each Cloudflare location, so these are approximate.
+  "ratelimits": [
+    { "name": "PER_VISITOR", "namespace_id": "7301", "simple": { "limit": 10, "period": 60 } },
+    { "name": "PER_SITE", "namespace_id": "7302", "simple": { "limit": 30, "period": 60 } },
+    { "name": "TOTAL", "namespace_id": "7303", "simple": { "limit": 120, "period": 60 } }
+  ]
+}

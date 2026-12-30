@@ -1,0 +1,12 @@
+{
+  "name": "recipe-printer-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-timeout=25000",
+    "dev": "wrangler dev --var ALLOWED_ORIGINS:http://localhost:8790"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}

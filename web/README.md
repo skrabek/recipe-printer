@@ -1,0 +1,28 @@
+# Recipe Printer for the web
+
+Turns a recipe page into a clean Letter printout, in the browser. It isn't on the website yet. The reasons behind it are in [WEB-APP-PLAN.md](../WEB-APP-PLAN.md).
+
+```
+cd web
+npm start        runs it at http://127.0.0.1:4191/recipe-printer/ (needs only Node)
+npm install      once, before testing
+npm test         tests every feature in the installed Chrome, in about ten seconds
+```
+
+On this computer the link box runs the helper's own code from `../worker`, so pages are fetched from here. On the website it uses the published helper.
+
+| File in `site/` | What it does |
+|---|---|
+| `index.html`, `css/app.css`, `js/app.js` | The screens |
+| `js/bookmark.js` | The "Print this recipe" button |
+| `js/helper.js` | Asks the link box's helper, and explains a refusal |
+| `js/parse.js` | Finds the recipe (`RecipeParser.kt` in the Android app) |
+| `js/amounts.js` | Batch sizes, units, temperatures and times (`IngredientScaler.kt`, `UnitConverter.kt`, `Durations.kt`) |
+| `js/sheet.js`, `css/sheet.css` | The printed page (`RecipeHtmlRenderer.kt`, `recipe.css`, `fit.js`) |
+| `js/saved.js` | Recent recipes and layout choices, in this browser only |
+| `sw.js` | Offline. `stamp.mjs` fills in its file list |
+
+- The Android app has its own copy of these rules. A fix to one needs the same fix in the other.
+- The button copies `pickUp()` into a bookmark, so people who already have it keep the old version after a change. Keep `readBookmark()` and `fromBookmark()` able to read what older buttons send.
+- When building for the website, add the projects bar first, then run `node web/stamp.mjs --built <folder> ../assets/projects-bar.css ../assets/fonts/bricolage-bar.woff2`.
+- `index.html` has a `noindex` tag while the app is unlisted. Remove it at launch.

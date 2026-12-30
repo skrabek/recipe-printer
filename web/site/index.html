@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https:; connect-src 'self' https://recipe-printer.skrabek.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>Recipe Printer: clean recipe pages, ready to print</title>
+  <meta name="description" content="Turn any recipe page into a clean, letter-size printout, without the ads and the life story.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fffbf7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c1917" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://projects.skrabek.com/recipe-printer/">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="fonts/source-serif-4-roman.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/sheet.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="#"><img src="icon.svg" width="32" height="32" alt="">Recipe Printer</a>
+    <button type="button" class="quiet" id="install" hidden>Install</button>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div id="home">
+      <section class="start" aria-labelledby="headline">
+        <h1 id="headline">Just the recipe, on&nbsp;paper.</h1>
+        <p class="lead">Paste a link to a recipe page. You'll get a clean, letter-size printout without the ads and the life story.</p>
+        <form id="link-form" novalidate>
+          <label for="link">Recipe link</label>
+          <div class="link-row">
+            <input id="link" name="link" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://" aria-describedby="message">
+            <button class="primary" id="get">Get recipe</button>
+          </div>
+        </form>
+        <div id="message" role="status"></div>
+      </section>
+
+      <section class="aside" id="sample-area" aria-label="Sample">
+        <a class="sample" href="#recipe=sample" tabindex="-1" aria-hidden="true"><span class="sample-frame" inert><span class="sheet" id="sample-sheet"></span></span></a>
+        <p><a href="#recipe=sample">Try it with this sample</a></p>
+      </section>
+      <section class="aside" id="recent-area" aria-labelledby="recent-title" hidden>
+        <h2 id="recent-title">Recent</h2>
+        <ul id="recent"></ul>
+      </section>
+
+      <section class="button-help" id="button-help" aria-labelledby="button-title">
+        <h2 id="button-title">Or print from the recipe page</h2>
+        <p>Keep this button in your bookmarks bar. On any recipe page, click it and the recipe opens here. It also works on sites that turn the link box away, because you've already opened the page yourself.</p>
+        <p class="drag"><a class="bookmark" id="bookmark" href="./">Print this recipe</a> <span>Drag this to your bookmarks bar</span></p>
+        <p class="hint">Can't see the bar? Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>B</kbd>, or <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>B</kbd> on a Mac.</p>
+        <details>
+          <summary>On a phone</summary>
+          <p><button type="button" id="copy">Copy the button's code</button> <span id="copied" role="status"></span></p>
+          <ol>
+            <li>Bookmark any page.</li>
+            <li>Edit that bookmark. Name it <b>Print this recipe</b> and replace its address with the code you copied.</li>
+            <li>On a recipe page, choose the bookmark. On iPhone it's in Safari's bookmarks. In Chrome on Android, type its name in the address bar and tap the bookmark that appears.</li>
+          </ol>
+        </details>
+      </section>
+
+      <footer class="privacy">
+        <p><b>What leaves your device.</b> Recent recipes and your layout choices stay in this browser. A link you paste goes to a small helper program, which reads that page for you and keeps nothing. The bookmark button doesn't use the helper. If you turn on the photo, it loads from the recipe's own site.</p>
+      </footer>
+    </div>
+
+    <div id="recipe" hidden>
+      <div class="side">
+        <div class="actions">
+          <p id="pages" role="status"></p>
+          <button type="button" id="open-layout" aria-expanded="false" aria-controls="layout">Layout</button>
+          <button type="button" class="primary" id="print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>Print</button>
+        </div>
+        <form class="quick" id="quick"></form>
+        <form class="layout" id="layout" aria-label="Layout"></form>
+        <p class="source-link"><a id="source" target="_blank" rel="noopener">Open the original page</a></p>
+      </div>
+      <div class="desk" id="desk"><div class="frame" id="frame"><article class="sheet" id="sheet"></article></div></div>
+    </div>
+  </main>
+  <noscript><p class="no-script">Recipe Printer needs JavaScript to read and lay out recipes.</p></noscript>
+</body>
+</html>

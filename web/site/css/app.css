@@ -1,0 +1,178 @@
+/* The app around the printed page. sheet.css styles the page itself. Colors are the Android app's. */
+:root {
+  --bg: #fffbf7;
+  --raised: #ffffff;
+  --desk: #ece4de;
+  --text: #1c1917;
+  --muted: #57534e;
+  --line: #d9cfc8;
+  --accent: #9a3412;
+  --accent-strong: #7c2a0e;
+  --on-accent: #ffffff;
+  --tint: #ffe9df;
+  --serif: "Source Serif 4", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1917;
+    --raised: #292524;
+    --desk: #100e0d;
+    --text: #f5f0ec;
+    --muted: #b8aea7;
+    --line: #4a433f;
+    --accent: #ffb596;
+    --accent-strong: #ffcbb5;
+    --on-accent: #4a1500;
+    --tint: #45261a;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; color: var(--text); font: 400 1rem/1.5 var(--sans); }
+main:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent); text-underline-offset: 0.2em; }
+.skip-link { position: absolute; left: 1rem; top: -4rem; z-index: 70; padding: 0.5rem 1rem; background: var(--raised); }
+.skip-link:focus { top: 0.5rem; }
+
+button, .bookmark {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 2.75rem; padding: 0 1.125rem;
+  border: 1px solid var(--line); border-radius: 0.5rem;
+  background: var(--raised); color: var(--text);
+  font: 600 0.9375rem/1 var(--sans); cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button:disabled { opacity: 0.55; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.primary:hover:not(:disabled) { background: var(--accent-strong); border-color: var(--accent-strong); }
+button.quiet { background: none; border-color: transparent; color: var(--accent); padding: 0 0.75rem; }
+button.quiet:hover { background: var(--tint); }
+button svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.top { display: flex; align-items: center; justify-content: space-between; min-height: 4rem; padding: 0.5rem max(1.25rem, env(safe-area-inset-left)); }
+.brand { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; color: var(--text); font-weight: 650; text-decoration: none; }
+.brand img { display: block; border-radius: 0.5rem; }
+
+/* Home ------------------------------------------------------------------- */
+#home {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 25rem); grid-template-rows: auto auto auto 1fr; column-gap: clamp(2.5rem, 7vw, 6rem);
+  max-width: 72rem; margin: 0 auto; padding: clamp(1rem, 5vw, 3.5rem) 1.25rem 3rem;
+}
+#home > * { grid-column: 1; min-width: 0; }
+#home > .aside { grid-column: 2; grid-row: 1 / span 4; }
+h1#headline { max-width: 15ch; margin: 0; font: 600 clamp(2.5rem, 6vw, 4.25rem)/1.02 var(--serif); letter-spacing: -0.02em; text-wrap: balance; }
+.lead { max-width: 34rem; margin: 1.25rem 0 2rem; font-size: 1.125rem; color: var(--muted); }
+h2 { margin: 0 0 0.5rem; font: 600 1.5rem/1.2 var(--serif); letter-spacing: -0.01em; }
+
+#link-form label { display: block; margin-bottom: 0.375rem; font-weight: 600; font-size: 0.9375rem; }
+.link-row { display: flex; gap: 0.5rem; }
+#link { flex: 1; min-width: 0; height: 3.25rem; padding: 0 1rem; border: 1px solid var(--muted); border-radius: 0.5rem; background: var(--raised); color: var(--text); font: 400 1rem var(--sans); }
+#link::placeholder { color: var(--muted); }
+#get { min-height: 3.25rem; padding: 0 1.5rem; }
+#message { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; min-height: 3rem; padding-top: 0.5rem; }
+#message p { margin: 0.25rem 0; }
+#message > a { padding: 0.625rem 0; font-weight: 600; }
+
+.button-help { margin-top: 1.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+.button-help > p { max-width: 38rem; margin: 0 0 1rem; color: var(--muted); }
+.drag { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
+.bookmark { border: 2px dashed var(--accent); background: var(--tint); color: var(--accent); text-decoration: none; cursor: grab; }
+.bookmark:active { cursor: grabbing; }
+.button-help.suggested .bookmark { border-style: solid; }
+.hint { font-size: 0.875rem; }
+kbd { padding: 0.125rem 0.375rem; border: 1px solid var(--line); border-radius: 0.25rem; background: var(--raised); color: var(--text); font: 500 0.8125rem var(--sans); }
+details { max-width: 38rem; color: var(--muted); }
+summary { padding: 0.625rem 0; color: var(--accent); font-weight: 600; cursor: pointer; }
+details ol { margin: 0; padding-left: 1.25rem; }
+details li { padding: 0.25rem 0; }
+.privacy { max-width: 38rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); font-size: 0.875rem; color: var(--muted); }
+.privacy p { margin: 0; }
+.privacy b { color: var(--text); }
+
+.sample { display: block; }
+.sample-frame { display: block; position: relative; overflow: hidden; width: 100%; aspect-ratio: 8.5 / 11; border-radius: 0.25rem; box-shadow: 0 0 0 1px var(--line), 0 1rem 2.5rem rgb(60 30 10 / 0.14); container-type: inline-size; }
+.sample-frame .sheet { position: absolute; left: 0; top: 0; display: block; box-shadow: none; transform: scale(calc(100cqw / 816px)); transform-origin: 0 0; }
+#sample-area > p { margin: 1rem 0 0; text-align: center; }
+#sample-area > p a { display: inline-block; padding: 0.5rem; }
+
+#recent { margin: 0.75rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+#recent li { display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid var(--line); }
+#recent a { flex: 1; min-width: 0; padding: 0.875rem 0; color: var(--text); text-decoration: none; }
+#recent a:hover b { color: var(--accent); text-decoration: underline; }
+#recent b { display: block; font: 600 1.0625rem/1.3 var(--serif); overflow-wrap: anywhere; }
+#recent span { display: block; margin-top: 0.125rem; font-size: 0.8125rem; color: var(--muted); }
+
+/* Recipe ------------------------------------------------------------------ */
+#recipe { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; align-items: start; background: var(--desk); }
+.desk { grid-column: 1; grid-row: 1; min-width: 0; margin: 2rem clamp(1rem, 3vw, 3rem) 4rem; }
+.frame { margin: 0 auto; }
+.desk .sheet { transform-origin: 0 0; }
+.side { grid-column: 2; grid-row: 1; position: sticky; top: 0; max-height: 100dvh; min-height: calc(100dvh - 4rem); overflow-y: auto; padding: 1.5rem 1.5rem 2rem; background: var(--bg); border-left: 1px solid var(--line); }
+.actions { display: grid; gap: 0.75rem; margin-bottom: 1.5rem; }
+.actions p { order: 1; margin: 0; text-align: center; font-size: 0.875rem; color: var(--muted); }
+#open-layout { display: none; }
+#print { min-height: 3.25rem; font-size: 1.0625rem; }
+
+.choice { min-width: 0; margin: 0 0 1.125rem; padding: 0; border: 0; }
+.choice legend { padding: 0 0 0.375rem; font-weight: 600; font-size: 0.875rem; }
+.choice div { display: flex; padding: 0.1875rem; border-radius: 0.625rem; background: var(--desk); }
+.choice label { position: relative; flex: 1; }
+.choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choice span { display: flex; align-items: center; justify-content: center; min-height: 2.5rem; border-radius: 0.4375rem; font-weight: 500; font-size: 0.9375rem; }
+.choice input:checked + span { background: var(--raised); color: var(--accent); font-weight: 650; box-shadow: 0 1px 3px rgb(0 0 0 / 0.18); }
+.choice input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem; padding: 0.5rem 0; border-top: 1px solid var(--line); font-size: 0.9375rem; cursor: pointer; }
+.toggle small { display: block; font-size: 0.8125rem; line-height: 1.35; color: var(--muted); }
+.toggle:has(:disabled) { color: var(--muted); cursor: default; }
+.toggle input { appearance: none; flex: none; position: relative; width: 2.75rem; height: 1.625rem; margin: 0; border: 1px solid var(--muted); border-radius: 1rem; background: transparent; cursor: inherit; }
+.toggle input::before { content: ""; position: absolute; left: 0.25rem; top: 50%; width: 1rem; height: 1rem; border-radius: 50%; background: var(--muted); translate: 0 -50%; }
+.toggle input:checked { background: var(--accent); border-color: var(--accent); }
+.toggle input:checked::before { left: calc(100% - 1.25rem); background: var(--on-accent); }
+.toggle input:disabled { opacity: 0.45; }
+.source-link { margin: 1rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.9375rem; }
+.no-script { padding: 1.25rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .toggle input, .toggle input::before, button { transition: background-color 0.15s, border-color 0.15s, left 0.15s; }
+}
+
+@media (max-width: 60rem) {
+  #home { display: flex; flex-direction: column; }
+  #home > .aside { margin-top: 1rem; }
+  #recent-area { order: 0; }
+  .sample { max-width: 22rem; margin: 0 auto; }
+
+  /* On a phone: batch and units first, then the page, with Print always in reach at the bottom. */
+  #recipe { display: flex; flex-direction: column; align-items: stretch; }
+  .side { display: contents; }
+  .quick { order: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0 1.5rem; padding: 0.5rem 1.25rem 0; background: var(--bg); }
+  .desk { order: 2; margin: 1rem; }
+  .source-link { order: 3; margin: 0; padding: 0 1.25rem 7rem; border: 0; text-align: center; }
+  .actions {
+    position: fixed; inset: auto 0 0; z-index: 50; display: flex; align-items: center; margin: 0;
+    padding: 0.625rem 1.25rem calc(0.625rem + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line);
+  }
+  .actions p { order: 0; flex: 1; text-align: left; }
+  #open-layout { display: inline-flex; }
+  #print { min-height: 2.75rem; padding: 0 1.5rem; }
+  .layout { display: none; position: fixed; inset: auto 0 calc(4rem + env(safe-area-inset-bottom)); z-index: 40; max-height: 60dvh; overflow-y: auto; padding: 1.25rem 1.25rem 0.75rem; background: var(--bg); border-radius: 1rem 1rem 0 0; box-shadow: 0 -0.5rem 2rem rgb(0 0 0 / 0.22); }
+  .layout.open { display: block; }
+}
+@media (max-width: 30rem) {
+  .link-row { flex-direction: column; }
+  #link { flex: none; }
+}
+
+/* Paper ------------------------------------------------------------------- */
+@media print {
+  /* Only the recipe: not the app, nor the projects bar the site adds on top. */
+  body:has(#recipe:not([hidden])) > :not(main), .side { display: none !important; }
+  #recipe, .desk, .frame { display: block; width: auto !important; height: auto !important; margin: 0; padding: 0; background: none; }
+  .desk .sheet { transform: none !important; }
+}
