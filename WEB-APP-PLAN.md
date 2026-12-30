@@ -1,6 +1,6 @@
 # Recipe Printer as a web app: the plan
 
-30 December 2026. The link box helper is published at `recipe-printer.skrabek.workers.dev`, with its code in `worker/`. The app is built and tested in `web/`, with the bookmark button and the link box. It isn't on the website yet.
+30 December 2026. The link box helper is published at `recipe-printer.skrabek.workers.dev`, with its code in `worker/`. The app is built and tested in `web/`, with the bookmark button and the link box. It's online but unlisted at `projects.skrabek.com/recipe-printer/`: no card, and search engines are asked to skip it.
 
 **[tested]** means I ran it. Links show what I looked up. **[assumed]** still needs checking.
 
@@ -135,8 +135,8 @@ These are flags, not legal advice.
 | Phase | What you get | Size |
 |---|---|---|
 | **0. One check** | One sample page printed from an iPhone. The hosting check is done | Tiny |
-| **1. First version** (built, not online) | Bookmark button, link box, clear refusal messages, Android share menu, preview, batch, units, layout, print, Recent, offline, tests | Medium |
-| **2. Online, unlisted** | Added to the site's build, tried on real phones and a printer | Small |
+| **1. First version** (done) | Bookmark button, link box, clear refusal messages, Android share menu, preview, batch, units, layout, print, Recent, offline, tests | Medium |
+| **2. Online, unlisted** (online, not yet tried on phones or a printer) | Added to the site's build, tried on real phones and a printer | Small |
 | **3. Launch** | Card, share picture, privacy page | Small |
 | **4. If wanted** | Paste, iPhone Shortcut, extension, A4 | Small to medium |
 

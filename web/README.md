@@ -1,6 +1,6 @@
 # Recipe Printer for the web
 
-Turns a recipe page into a clean Letter printout, in the browser. It isn't on the website yet. The reasons behind it are in [WEB-APP-PLAN.md](../WEB-APP-PLAN.md).
+Turns a recipe page into a clean Letter printout, in the browser. It's online, unlisted, at https://projects.skrabek.com/recipe-printer/. The reasons behind it are in [WEB-APP-PLAN.md](../WEB-APP-PLAN.md).
 
 ```
 cd web
@@ -24,5 +24,5 @@ On this computer the link box runs the helper's own code from `../worker`, so pa
 
 - The Android app has its own copy of these rules. A fix to one needs the same fix in the other.
 - The button copies `pickUp()` into a bookmark, so people who already have it keep the old version after a change. Keep `readBookmark()` and `fromBookmark()` able to read what older buttons send.
-- When building for the website, add the projects bar first, then run `node web/stamp.mjs --built <folder> ../assets/projects-bar.css ../assets/fonts/bricolage-bar.woff2`.
-- `index.html` has a `noindex` tag while the app is unlisted. Remove it at launch.
+- To publish a change, commit it here, then run `bash deploy.sh` in `Documents/projects-site`. That build adds the projects bar and runs `stamp.mjs`.
+- `index.html` has a `noindex` tag while the app is unlisted. Remove it at launch, and add a card to the landing page.

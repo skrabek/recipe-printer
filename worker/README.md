@@ -1,7 +1,7 @@
 # The link box's helper
 
 A Cloudflare Worker. Recipe Printer sends it a link, and it fetches that page once and returns only the recipe.
-Published at https://recipe-printer.skrabek.workers.dev since 30 December 2026. The app that uses it is in `../web` and isn't on the website yet.
+Published at https://recipe-printer.skrabek.workers.dev since 30 December 2026. The app that uses it is in `../web`, and online at https://projects.skrabek.com/recipe-printer/.
 
 ## Commands
 
