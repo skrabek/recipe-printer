@@ -21,6 +21,7 @@ On this computer the link box runs the helper's own code from `../worker`, so pa
 | `js/sheet.js`, `css/sheet.css` | The printed page (`RecipeHtmlRenderer.kt`, `recipe.css`, `fit.js`) |
 | `js/saved.js` | Recent recipes and layout choices, in this browser only |
 | `sw.js` | Offline. `stamp.mjs` fills in its file list |
+| `icon.svg`, `icon-192.png`, `icon-512.png` | Drawn by `icons.mjs`. Change the icon there, not in the files |
 
 - The Android app has its own copy of these rules. A fix to one needs the same fix in the other.
 - The button copies `pickUp()` into a bookmark, so people who already have it keep the old version after a change. Keep `readBookmark()` and `fromBookmark()` able to read what older buttons send.
