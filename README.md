@@ -1,9 +1,31 @@
 # Recipe Printer
 
-An Android app that turns any recipe web page into a clean, well-set US Letter (8.5 × 11 in) printout:
-no ads, no life story, just the recipe.
+Turns a recipe web page into a clean, well-set US Letter (8.5 × 11 in) printout: no ads, no life story, just the recipe.
 
-## Using it
+**[Try it live](https://projects.skrabek.com/recipe-printer/)** · [More projects](https://projects.skrabek.com/) · Made by [Skrabek](https://skrabek.com/)
+
+[![A focaccia recipe laid out for printing, doubled, switched to metric, then set back](.github/readme/recipe-sizes.gif)](https://projects.skrabek.com/recipe-printer/)
+
+<details>
+<summary><b>On a phone</b></summary>
+<br>
+
+<img src=".github/readme/recipe-phone.gif" alt="The same recipe on a phone, scaled to three times the size" width="300">
+
+</details>
+
+There are two versions, with the same page design:
+
+| | Where | How a recipe gets in |
+| --- | --- | --- |
+| **Web app** | [`web/`](web), with its small link helper in [`worker/`](worker) | Paste a link, or use the “Print this recipe” bookmark button |
+| **Android app** | [`app/`](app), described below | Paste a link, or share from Chrome |
+
+Some recipe sites turn the link box away. The bookmark button works on those too, because you’ve already opened the page yourself.
+
+## The Android app
+
+### Using it
 
 - **Paste a link** on the home screen and tap **Get recipe**, or
 - **Share from Chrome** (or any app) → **Recipe Printer**. The page is fetched right away.
@@ -22,7 +44,7 @@ pick any installed printer or **Save as PDF**.
 
 Recipes you've opened are kept on the device under **Recent**, so you can reprint them offline.
 
-## How it works
+### How it works
 
 | Piece | Where |
 | --- | --- |
@@ -36,7 +58,7 @@ Recipes you've opened are kept on the device under **Recent**, so you can reprin
 | Android print framework hand-off | `print/PrintSupport.kt` |
 | UI (Jetpack Compose, Material 3) | `ui/` |
 
-### Print design system
+#### Print design system
 
 Printing goes through Android's print framework (`PrintManager` + WebView's `PrintDocumentAdapter`),
 so Chromium's CSS Paged Media engine sets the page:
@@ -57,14 +79,11 @@ so Chromium's CSS Paged Media engine sets the page:
 The in-app preview is an approximation. Its dashed page-break guides are estimates, and long two-column
 recipes balance differently on screen than on paper. The Android print dialog always shows the exact pages.
 
-## Building
+### Building
 
-Needs JDK 17 and the Android SDK (platform 35). On this machine they're installed at
-`%LOCALAPPDATA%\Programs\Temurin\jdk-17.0.20.1+1` and `%LOCALAPPDATA%\Android\Sdk`. `local.properties`
-points Gradle at the SDK.
+Needs JDK 17 and the Android SDK (platform 35). `local.properties` points Gradle at the SDK, and `JAVA_HOME` at the JDK.
 
 ```bash
-export JAVA_HOME="$LOCALAPPDATA/Programs/Temurin/jdk-17.0.20.1+1"
 ./gradlew testDebugUnitTest      # parser, scaler and renderer tests
 ./gradlew assembleRelease        # app/build/outputs/apk/release/app-release.apk (~2 MB)
 ```
@@ -75,7 +94,7 @@ before distributing it.
 `RecipeHtmlRendererTest` writes sample pages to `app/build/print-preview/`. Open them in desktop Chrome
 (or print them to PDF) to iterate on the stylesheet without a phone.
 
-### Installing on a phone
+#### Installing on a phone
 
 Turn on **Developer options → USB debugging**, connect the phone, then:
 
