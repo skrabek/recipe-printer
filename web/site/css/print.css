@@ -1,0 +1,8 @@
+/* print.html: one large Print button over the page. The rest comes from app.css. */
+.handoff { padding: 1.25rem; text-align: center; background: var(--bg); border-bottom: 1px solid var(--line); }
+.handoff button { width: 100%; max-width: 26rem; min-height: 4rem; font-size: 1.25rem; }
+.handoff svg { width: 1.5rem; height: 1.5rem; }
+.handoff p { margin: 0.75rem 0 0; font-size: 0.9375rem; color: var(--muted); }
+.lost { max-width: 34rem; margin: 0 auto; padding: 3rem 1.25rem; font-size: 1.125rem; }
+@media screen { #recipe { display: flex; flex-direction: column; align-items: stretch; } }
+@media print { .handoff { display: none; } }

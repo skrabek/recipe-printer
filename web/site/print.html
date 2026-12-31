@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>Print a recipe: Recipe Printer</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fffbf7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c1917" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="css/sheet.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/print.css">
+  <script type="module" src="js/print.js"></script>
+</head>
+<body>
+  <main id="main">
+    <div id="recipe" hidden>
+      <div class="handoff">
+        <button type="button" class="primary" id="print" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>Print</button>
+        <p>If nothing happens, open Safari's Share menu and choose <b>Print</b>.</p>
+      </div>
+      <div class="desk" id="desk"><div class="frame" id="frame"><article class="sheet" id="sheet"></article></div></div>
+    </div>
+    <p class="lost" id="lost" hidden>There's no recipe here to print. <a href="./">Open Recipe Printer</a>, pick a recipe and tap Print.</p>
+  </main>
+  <noscript><p class="no-script">Recipe Printer needs JavaScript to read and lay out recipes.</p></noscript>
+</body>
+</html>

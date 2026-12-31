@@ -1,10 +1,10 @@
-// An iPhone won't print from an app on the home screen, so Print opens the same recipe in Safari, which will. The app and
+// An iPhone won't print from an app on the home screen, so Print opens print.html in Safari, which will. The app and
 // Safari don't share what they've saved, so the recipe travels after the # in the address, which browsers never send to a server.
 import { UNIT_SYSTEMS } from "./amounts.js";
 import { isWebAddress } from "./parse.js";
 import { BATCHES, DEFAULTS, SIZES } from "./sheet.js";
 
-export const carryAddress = (app, recipe, options) => `${app}#print=${encodeURIComponent(JSON.stringify({ recipe, options }))}`;
+export const carryAddress = (app, recipe, options) => `${new URL("print.html", app)}#print=${encodeURIComponent(JSON.stringify({ recipe, options }))}`;
 
 /** Reads a carried recipe and its layout. Returns null if there isn't one, or it's damaged. Anyone can write an address, so only what's expected gets through. */
 export function readCarried(hash) {

@@ -1,6 +1,6 @@
 import { UNIT_SYSTEMS } from "./amounts.js";
 import { bookmarkAddress, readBookmark } from "./bookmark.js";
-import { carryAddress, readCarried } from "./carry.js";
+import { carryAddress } from "./carry.js";
 import { askHelper, explain } from "./helper.js";
 import { findLink, fromBookmark, fromHelper } from "./parse.js";
 import { SAMPLE } from "./sample.js";
@@ -18,7 +18,6 @@ document.adoptedStyleSheets = [paper];
 let options = loadOptions();
 let recipe = null; // the one on screen
 let asking = null; // the link box's request, while it runs
-let carriedOptions = null; // set while a recipe sent over from the home screen app is opening
 
 // ------------------------------------------------------------ Getting around
 // Home is the bare address and a recipe is #recipe=<id>, so Back, reload and links in Recent all work.
@@ -33,13 +32,7 @@ function route() {
     showHome();
     return say("I couldn't find a recipe on that page. Some pages only show one as a picture or a video.", { link: picked.url });
   }
-  const carried = readCarried(location.hash);
-  if (carried) {
-    // If the link opened inside the app instead of in Safari, ask for Safari by name.
-    if (ON_HOME_SCREEN) location.href = `x-safari-${location.href}`;
-    carriedOptions = carried.options;
-    return location.replace(`#recipe=${carried.recipe.sourceUrl === SAMPLE.sourceUrl ? "sample" : remember(carried.recipe)}`);
-  }
+  if (location.hash.startsWith("#print=")) return location.replace(`print.html${location.hash}`); // from a home screen app that hasn't updated yet
   const id = /^#recipe=(\w+)$/.exec(location.hash)?.[1];
   const found = id === "sample" ? SAMPLE : id && findRecent(id);
   if (found) showRecipe(found);
@@ -58,9 +51,6 @@ function showRecipe(next) {
   asking?.abort();
   recipe = next;
   options.batch = 1;
-  const printNow = carriedOptions && !ON_HOME_SCREEN;
-  if (carriedOptions) options = carriedOptions;
-  carriedOptions = null;
   document.title = recipe.title; // also the suggested name when saving a PDF
   say("");
   $("home").hidden = true;
@@ -71,7 +61,6 @@ function showRecipe(next) {
   drawControls();
   draw();
   scrollTo(0, 0);
-  if (printNow) document.fonts.ready.then(print);
 }
 
 // ----------------------------------------------------------------- Home

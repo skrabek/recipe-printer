@@ -221,23 +221,57 @@ test("prints Letter paper with only the recipe on it", async (page) => {
 
 const onHomeScreen = (page) => page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
 
-test("from an iPhone's home screen, Print opens Safari with the same recipe and prints there", async (page, context) => {
-  await context.addInitScript(() => (window.print = () => (document.documentElement.dataset.printed = document.querySelector("#sheet").innerText)));
+/** Makes the soup in a pretend home screen app, taps Print, and returns the tab that opens. */
+const handOff = async (page, context, change = async () => {}) => {
+  await context.addInitScript(() => (window.print = () => (document.documentElement.dataset.printed = navigator.userActivation.isActive ? "from a tap" : "by itself")));
   await onHomeScreen(page);
   await page.reload();
   await openSoup(page);
-  await pick(page, "batch", "2");
-  await page.evaluate(() => document.querySelector("#open-layout").click());
-  await flip(page, "notes");
-  await page.keyboard.press("Escape");
-  const expected = await page.innerText("#sheet");
+  await change();
   const [safari] = await Promise.all([context.waitForEvent("page"), page.click("#print")]);
-  await safari.waitForSelector("html[data-printed]");
-  assert.equal(await safari.getAttribute("html", "data-printed"), expected);
-  assert.match(expected, /4\s+lb tomatoes/);
-  assert.match(safari.url(), /#recipe=\w+$/);
+  await safari.waitForSelector("#print:enabled");
   assert.equal(await page.getAttribute("html", "data-printed"), null, "the app itself shouldn't try to print");
-}, { viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
+  return safari;
+};
+const phone = { viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true };
+
+test("from an iPhone's home screen, Print opens the same recipe in Safari, and a tap there prints it", async (page, context) => {
+  const safari = await handOff(page, context, async () => {
+    await pick(page, "batch", "2");
+    await page.evaluate(() => document.querySelector("#open-layout").click());
+    await flip(page, "notes");
+    await page.keyboard.press("Escape");
+  });
+  const expected = await page.innerText("#sheet");
+  assert.match(expected, /4\s+lb tomatoes/);
+  assert.equal(await safari.innerText("#sheet"), expected);
+  assert.equal(await safari.getAttribute("html", "data-printed"), null);
+  await safari.click("#print");
+  assert.equal(await safari.getAttribute("html", "data-printed"), "from a tap");
+  assert.match(safari.url(), /\/print\.html$/);
+  await safari.reload();
+  await safari.waitForSelector("#print:enabled");
+  assert.equal(await safari.innerText("#sheet"), expected, "a reload keeps the recipe");
+  assert.deepEqual(await pdf(safari), await pdf(page));
+  await safari.evaluate(() => document.body.insertAdjacentHTML("afterbegin", '<nav class="sk-bar">skrabek/projects</nav>'));
+  await safari.emulateMedia({ media: "print" });
+  assert.equal(await safari.evaluate(() => document.body.innerText.trim()), await safari.innerText("#sheet"), "only the recipe is on paper");
+}, phone);
+
+test("the page Safari prints from copes with a refused photo, no recipe, and an app that hasn't updated", async (page, context) => {
+  await context.route("https://cook.example/soup.png", (route) => route.abort());
+  const safari = await handOff(page, context, () => page.locator("#layout [name=photo]").evaluate((input) => input.click()));
+  assert.equal(await safari.locator("#sheet .photo").count(), 0);
+  await page.goto(`${APP}print.html`);
+  assert.match(await page.innerText("#main"), /no recipe here to print/);
+  const { hash } = new URL(await page.evaluate(async () => {
+    const [{ carryAddress }, { SAMPLE }, { DEFAULTS }] = await Promise.all(["carry", "sample", "sheet"].map((name) => import(`./js/${name}.js`)));
+    return carryAddress(location.href, SAMPLE, DEFAULTS);
+  }));
+  await page.goto(APP + hash);
+  await page.waitForURL("**/print.html");
+  await page.waitForSelector("#print:enabled");
+}, phone);
 
 test("the projects bar is left off when opened from a home screen", async (page) => {
   const barShows = async (page) => {
@@ -330,6 +364,12 @@ for (const [size, viewport] of Object.entries(sizes)) for (const colorScheme of 
     await openSoup(page);
     await page.goto(APP);
     await check("recent");
+    await page.evaluate(async () => {
+      const [{ carryAddress }, { SAMPLE }, { DEFAULTS }] = await Promise.all(["carry", "sample", "sheet"].map((name) => import(`./js/${name}.js`)));
+      location.href = carryAddress(location.href, SAMPLE, DEFAULTS);
+    });
+    await page.waitForSelector("#print:enabled");
+    await check("print");
   }, { viewport, colorScheme, ...(viewport.width < 500 && { isMobile: true, hasTouch: true }) });
 
 // ------------------------------------------------------------------ Running

@@ -19,7 +19,7 @@ On this computer the link box runs the helper's own code from `../worker`, so pa
 | `js/parse.js` | Finds the recipe (`RecipeParser.kt` in the Android app) |
 | `js/amounts.js` | Batch sizes, units, temperatures and times (`IngredientScaler.kt`, `UnitConverter.kt`, `Durations.kt`) |
 | `js/sheet.js`, `css/sheet.css` | The printed page (`RecipeHtmlRenderer.kt`, `recipe.css`, `fit.js`) |
-| `js/carry.js` | Printing from an iPhone's home screen: hands the recipe to Safari, which can print |
+| `print.html`, `css/print.css`, `js/print.js`, `js/carry.js` | Printing from an iPhone's home screen, where printing does nothing: Print opens this page in Safari with the recipe, and one large Print button |
 | `js/saved.js` | Recent recipes and layout choices, in this browser only |
 | `sw.js` | Offline. `stamp.mjs` fills in its file list |
 | `icon.svg`, `icon-192.png`, `icon-512.png` | Drawn by `icons.mjs`. Change the icon there, not in the files |
