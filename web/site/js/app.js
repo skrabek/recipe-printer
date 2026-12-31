@@ -1,5 +1,6 @@
 import { UNIT_SYSTEMS } from "./amounts.js";
 import { bookmarkAddress, readBookmark } from "./bookmark.js";
+import { carryAddress, readCarried } from "./carry.js";
 import { askHelper, explain } from "./helper.js";
 import { findLink, fromBookmark, fromHelper } from "./parse.js";
 import { SAMPLE } from "./sample.js";
@@ -8,6 +9,8 @@ import { BATCHES, DEFAULTS, fillSheet, fitSheet, pageRule } from "./sheet.js";
 
 const $ = (id) => document.getElementById(id);
 const TITLE = document.title;
+const APP = location.origin + location.pathname;
+const ON_HOME_SCREEN = navigator.standalone === true; // opened from an iPhone or iPad home screen, where printing does nothing
 const PAGE_WIDTH = 816; // Letter paper, in CSS pixels
 const paper = new CSSStyleSheet(); // holds the @page rule
 document.adoptedStyleSheets = [paper];
@@ -15,6 +18,7 @@ document.adoptedStyleSheets = [paper];
 let options = loadOptions();
 let recipe = null; // the one on screen
 let asking = null; // the link box's request, while it runs
+let carriedOptions = null; // set while a recipe sent over from the home screen app is opening
 
 // ------------------------------------------------------------ Getting around
 // Home is the bare address and a recipe is #recipe=<id>, so Back, reload and links in Recent all work.
@@ -28,6 +32,13 @@ function route() {
     history.replaceState(null, "", location.pathname);
     showHome();
     return say("I couldn't find a recipe on that page. Some pages only show one as a picture or a video.", { link: picked.url });
+  }
+  const carried = readCarried(location.hash);
+  if (carried) {
+    // If the link opened inside the app instead of in Safari, ask for Safari by name.
+    if (ON_HOME_SCREEN) location.href = `x-safari-${location.href}`;
+    carriedOptions = carried.options;
+    return location.replace(`#recipe=${carried.recipe.sourceUrl === SAMPLE.sourceUrl ? "sample" : remember(carried.recipe)}`);
   }
   const id = /^#recipe=(\w+)$/.exec(location.hash)?.[1];
   const found = id === "sample" ? SAMPLE : id && findRecent(id);
@@ -47,6 +58,9 @@ function showRecipe(next) {
   asking?.abort();
   recipe = next;
   options.batch = 1;
+  const printNow = carriedOptions && !ON_HOME_SCREEN;
+  if (carriedOptions) options = carriedOptions;
+  carriedOptions = null;
   document.title = recipe.title; // also the suggested name when saving a PDF
   say("");
   $("home").hidden = true;
@@ -57,6 +71,7 @@ function showRecipe(next) {
   drawControls();
   draw();
   scrollTo(0, 0);
+  if (printNow) document.fonts.ready.then(print);
 }
 
 // ----------------------------------------------------------------- Home
@@ -202,6 +217,7 @@ function scalePreview() {
 }
 
 async function print() {
+  if (ON_HOME_SCREEN) return make("a", { href: carryAddress(APP, recipe, options), target: "_blank", rel: "noopener" }).click();
   const photo = $("sheet").querySelector(".photo img");
   if (photo && !photo.complete) await Promise.race([photo.decode().catch(() => {}), new Promise((done) => setTimeout(done, 4000))]);
   window.print();
@@ -223,8 +239,7 @@ function make(tag, properties = {}, ...children) {
 
 // ----------------------------------------------------------------- Start
 
-const app = location.origin + location.pathname;
-$("bookmark").href = bookmarkAddress(app);
+$("bookmark").href = bookmarkAddress(APP);
 $("bookmark").onclick = (event) => {
   event.preventDefault();
   say("Drag that button to your bookmarks bar, then click it on a recipe page.");

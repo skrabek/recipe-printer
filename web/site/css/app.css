@@ -58,6 +58,9 @@ button svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor
 .brand { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; color: var(--text); font-weight: 650; text-decoration: none; }
 .brand img { display: block; border-radius: 0.5rem; }
 
+/* The site's own bar leads out of the app, so it's left off when the app is opened from a home screen. */
+@media (display-mode: standalone) { body > .sk-bar { display: none; } }
+
 /* Home ------------------------------------------------------------------- */
 #home {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 25rem); grid-template-rows: auto auto auto 1fr; column-gap: clamp(2.5rem, 7vw, 6rem);

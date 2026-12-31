@@ -1,5 +1,6 @@
 // The Android app's unit tests, for the JavaScript versions. run.mjs runs these inside a real browser.
 import { convertIngredient, convertText, humanizeDuration, scaleIngredient, scaleServings, splitQuantity } from "../js/amounts.js";
+import { carryAddress, readCarried } from "../js/carry.js";
 import { findLink, fromBookmark, fromDocument, fromHelper } from "../js/parse.js";
 import { SAMPLE } from "../js/sample.js";
 import { DEFAULTS, pageRule, sheetHtml } from "../js/sheet.js";
@@ -179,6 +180,25 @@ export const tests = {
     has(sheetHtml(SAMPLE, { ...DEFAULTS, binder: true }), 'class="punch-hole"');
     has(pageRule(SAMPLE, { ...DEFAULTS, binder: false }), "margin: 0.5in 0.55in 0.65in 0.55in;");
     has(sheetHtml(SAMPLE, { ...DEFAULTS, binder: false }), 'class="punch-hole"', false);
+  },
+  "a recipe carried to Safari arrives unchanged"() {
+    const options = { ...DEFAULTS, batch: 2, units: "metric", size: "large", notes: false };
+    const { hash } = new URL(carryAddress("https://x.example/app/", SAMPLE, options));
+    const arrived = readCarried(hash);
+    same(arrived.options, options);
+    same(sheetHtml(arrived.recipe, options), sheetHtml(SAMPLE, options));
+  },
+  "a damaged or made-up carried recipe does no harm"() {
+    const read = (sent) => readCarried(`#print=${encodeURIComponent(JSON.stringify(sent))}`);
+    same(readCarried("#recipe=sample"), null);
+    same(readCarried("#print=%7Bhalf"), null);
+    same(readCarried("#print=%"), null);
+    same(read(null), null);
+    same(read({ recipe: { title: "Soup", sourceUrl: "javascript:alert(1)" } }), null);
+    const odd = read({ recipe: { title: "<img src=x>", sourceUrl: "https://a.example/", servings: 4, notes: "no", ingredientGroups: [null, { items: [1, "salt"] }], instructionSections: 7 }, options: { size: "constructor", units: "x", batch: 99, notes: "yes" } });
+    same(odd.options, DEFAULTS);
+    has(sheetHtml(odd.recipe, odd.options), "salt");
+    has(sheetHtml(odd.recipe, odd.options), "<img", false);
   },
   "a title can't break out of the footer"() {
     const sheet = new CSSStyleSheet();

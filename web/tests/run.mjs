@@ -3,8 +3,9 @@
 // It starts its own copy of the server. Recipe pages and the link box's answers are made up, so no real site is visited.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
 
@@ -216,6 +217,44 @@ test("prints Letter paper with only the recipe on it", async (page) => {
   assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById("sheet")).transform), "none");
   await page.emulateMedia({ media: null });
   assert.deepEqual(await pdf(page), { pages: 1, sizes: ["/MediaBox [0 0 612 792]"] });
+});
+
+const onHomeScreen = (page) => page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+
+test("from an iPhone's home screen, Print opens Safari with the same recipe and prints there", async (page, context) => {
+  await context.addInitScript(() => (window.print = () => (document.documentElement.dataset.printed = document.querySelector("#sheet").innerText)));
+  await onHomeScreen(page);
+  await page.reload();
+  await openSoup(page);
+  await pick(page, "batch", "2");
+  await page.evaluate(() => document.querySelector("#open-layout").click());
+  await flip(page, "notes");
+  await page.keyboard.press("Escape");
+  const expected = await page.innerText("#sheet");
+  const [safari] = await Promise.all([context.waitForEvent("page"), page.click("#print")]);
+  await safari.waitForSelector("html[data-printed]");
+  assert.equal(await safari.getAttribute("html", "data-printed"), expected);
+  assert.match(expected, /4\s+lb tomatoes/);
+  assert.match(safari.url(), /#recipe=\w+$/);
+  assert.equal(await page.getAttribute("html", "data-printed"), null, "the app itself shouldn't try to print");
+}, { viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
+
+test("the projects bar is left off when opened from a home screen", async (page) => {
+  const barShows = async (page) => {
+    await page.evaluate(() => document.body.insertAdjacentHTML("afterbegin", '<nav class="sk-bar">skrabek/projects</nav>'));
+    return page.isVisible(".sk-bar");
+  };
+  assert.equal(await barShows(page), true);
+  const profile = mkdtempSync(join(tmpdir(), "recipe-printer-"));
+  const installed = await chromium.launchPersistentContext(profile, { channel: "chrome", args: [`--app=${APP}`] });
+  try {
+    const [app] = installed.pages();
+    await app.waitForSelector("#home:not([hidden])");
+    assert.equal(await barShows(app), false);
+  } finally {
+    await installed.close();
+    rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+  }
 });
 
 test("the page count on screen matches the paper", async (page) => {
