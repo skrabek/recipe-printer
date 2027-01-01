@@ -1,16 +1,22 @@
+<div align="center">
+
+<img src="web/site/icon.svg" width="88" height="88" alt="">
+
 # Recipe Printer
 
 Turns a recipe web page into a clean, well-set US Letter (8.5 × 11 in) printout: no ads, no life story, just the recipe.
 
 **[Try it live](https://projects.skrabek.com/recipe-printer/)** · [More projects](https://projects.skrabek.com/) · Made by [Skrabek](https://skrabek.com/)
 
-[![A focaccia recipe laid out for printing, doubled, switched to metric, then set back](.github/readme/recipe-sizes.gif)](https://projects.skrabek.com/recipe-printer/)
+<a href="https://projects.skrabek.com/recipe-printer/"><img src=".github/readme/recipe-tidy.gif" alt="The ads, pop-up and story fall off a cluttered recipe page, a printer prints the clean sheet, and the amounts double"></a>
+
+</div>
 
 <details>
-<summary><b>On a phone</b></summary>
+<summary><b>See the app: double it, or switch to metric</b></summary>
 <br>
 
-<img src=".github/readme/recipe-phone.gif" alt="The same recipe on a phone, scaled to three times the size" width="300">
+<img src=".github/readme/recipe-app.gif" alt="A focaccia recipe laid out for printing, doubled, switched to metric, then set back">
 
 </details>
 
